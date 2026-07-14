@@ -86,7 +86,10 @@ export async function writeJson(path: string, value: unknown): Promise<void> {
   await writable.close();
 }
 
-export async function deleteEntry(path: string, options: { recursive?: boolean } = {}): Promise<void> {
+export async function deleteEntry(
+  path: string,
+  options: { recursive?: boolean } = {},
+): Promise<void> {
   const segments = splitPath(path);
   const name = segments.pop();
   if (!name) throw new Error(`invalid OPFS path: ${path}`);

@@ -361,13 +361,22 @@ Dependency direction (enforced by lint rule): `apps/studio → features → pack
 
 ---
 
-## 6. Phase Roadmap (agreed)
+## 6. Phase Roadmap — ALL PHASES SHIPPED (2026-07-14)
 
-1. ✅ **Phase 1 — this document**
-2. **Phase 2** — Scaffolding: pnpm monorepo, Vite + COOP/COEP dev/prod headers, worker bootstrap, typed RPC skeleton, capability detection, local settings panel (API keys), HyperFrames skill install (`npx skills add heygen-com/hyperframes`), CI (typecheck/lint/test)
-3. **Phase 3** — Storage + import pipeline: OPFS adapters, streamed import, demux + keyframe index, WebCodecs frame extraction, thumbnails/waveforms
-4. **Phase 4** — Playback core: decode pool, WebGPU compositor, audio clock, preview transport
-5. **Phase 5** — Timeline UI + command system end-to-end (manual editing complete)
-6. **Phase 6** — Local ML: Whisper transcription, silence/scene detection, annotations
-7. **Phase 7** — Agent guild + AI Review screen + suggestion pipeline
-8. **Phase 8** — Chat commands, export pipeline, fal.ai B-roll lane, polish
+1. ✅ **Phase 1** — this document
+2. ✅ **Phase 2** — monorepo, COOP/COEP isolation, worker fleet, typed RPC, capability tiers, settings
+3. ✅ **Phase 3** — OPFS streamed import, mp4box demux + keyframe index, WebCodecs thumbnails, project registry
+4. ✅ **Phase 4** — playback: VideoSource decode management, compositor, audio-master clock, transport
+5. ✅ **Phase 5** — timeline UI + full command reducer (trim/split/move/ripple/undo/redo)
+6. ✅ **Phase 6** — Whisper (Transformers.js, WebGPU→WASM), silence detection, auto-captions
+7. ✅ **Phase 7** — agent guild (OpenRouter) + AI Review screen; deterministic silence-cut compiler
+8. ✅ **Phase 8** — export.worker (H.264 + AAC → mp4-muxer → OPFS, caption burn-in), NL chat commands
+
+**Known MVP deviations from this blueprint** (deliberate, interface-compatible):
+- Compositor renders via Canvas2D (tier-3 path) in preview AND export — WYSIWYG holds; the WGSL
+  effect graph upgrades `playback/compositor.ts` without touching callers.
+- Decode runs inside render/export workers (one lane each) instead of a separate decode-worker
+  pool — revisit if multi-layer 4K playback stutters.
+- Playback audio uses whole-file `decodeAudioData` with a 400 MB cap; export audio mixes via
+  OfflineAudioContext (exact). Streamed AudioDecoder lane is the upgrade path.
+- HyperFrames overlays, fal.ai B-roll, proxy transcode, and waveforms are tracked post-MVP.

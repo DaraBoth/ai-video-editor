@@ -23,9 +23,16 @@ const NOMINAL_RATES: Array<{ value: number; rational: Rational }> = [
 
 export function snapNominalFps(estimate: number): Rational {
   if (!Number.isFinite(estimate) || estimate <= 0) return { num: 30, den: 1 };
+  // Nearest candidate within tolerance — 29.97 and 30 are only 0.1% apart,
+  // so first-match ordering would misclassify true-30 sources as NTSC.
+  let best: { rational: Rational; distance: number } | null = null;
   for (const { value, rational } of NOMINAL_RATES) {
-    if (Math.abs(estimate - value) / value < 0.0075) return rational;
+    const distance = Math.abs(estimate - value) / value;
+    if (distance < 0.0075 && (best === null || distance < best.distance)) {
+      best = { rational, distance };
+    }
   }
+  if (best) return best.rational;
   return { num: Math.round(estimate * 1000), den: 1000 };
 }
 
@@ -38,7 +45,7 @@ export function rotationFromMatrix(matrix: ArrayLike<number> | undefined): 0 | 9
   const a = matrix[0]! / 65536;
   const b = matrix[1]! / 65536;
   const degrees = (Math.atan2(b, a) * 180) / Math.PI;
-  const normalized = ((Math.round(degrees / 90) * 90) % 360 + 360) % 360;
+  const normalized = (((Math.round(degrees / 90) * 90) % 360) + 360) % 360;
   return normalized as 0 | 90 | 180 | 270;
 }
 
@@ -58,6 +65,8 @@ export function detectAssetKind(
 }
 
 export function sanitizedExtension(fileName: string, fallback: string): string {
-  const ext = fileName.split('.').pop()?.toLowerCase() ?? '';
+  const dot = fileName.lastIndexOf('.');
+  if (dot <= 0) return fallback; // no extension (or dotfile)
+  const ext = fileName.slice(dot + 1).toLowerCase();
   return /^[a-z0-9]{1,5}$/.test(ext) ? ext : fallback;
 }

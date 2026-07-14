@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { detectAssetKind, rotationFromMatrix, sanitizedExtension, snapNominalFps } from './videoMeta';
+import {
+  detectAssetKind,
+  rotationFromMatrix,
+  sanitizedExtension,
+  snapNominalFps,
+} from './videoMeta';
 
 describe('snapNominalFps', () => {
   it('snaps near-NTSC estimates to exact rationals', () => {

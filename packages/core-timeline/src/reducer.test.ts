@@ -3,7 +3,12 @@ import { applyCommand, applyCommands, CommandError } from './reducer';
 import { DEFAULT_TRANSFORM, type MediaClip, type Project } from './schema';
 import type { CommandEnvelope, CommandType } from './commands';
 
-function makeClip(id: string, inUs: number, durUs: number, overrides: Partial<MediaClip> = {}): MediaClip {
+function makeClip(
+  id: string,
+  inUs: number,
+  durUs: number,
+  overrides: Partial<MediaClip> = {},
+): MediaClip {
   return {
     id,
     kind: 'media',
@@ -69,9 +74,9 @@ function cmd(type: CommandType, payload: unknown, baseVersion: number): CommandE
 describe('applyCommand', () => {
   it('rejects stale baseVersion', () => {
     const project = makeProject();
-    expect(() =>
-      applyCommand(project, cmd('project.rename', { name: 'x' }, 99)),
-    ).toThrow(CommandError);
+    expect(() => applyCommand(project, cmd('project.rename', { name: 'x' }, 99))).toThrow(
+      CommandError,
+    );
   });
 
   it('registers assets and bumps version', () => {
@@ -85,9 +90,9 @@ describe('applyCommand', () => {
 
   it('refuses to remove an asset still referenced by a clip', () => {
     const project = makeProject([makeClip('clp_1', 0, 5_000_000)]);
-    expect(() =>
-      applyCommand(project, cmd('asset.remove', { assetId: 'ast_1' }, 0)),
-    ).toThrow(/referenced by clip/);
+    expect(() => applyCommand(project, cmd('asset.remove', { assetId: 'ast_1' }, 0))).toThrow(
+      /referenced by clip/,
+    );
   });
 
   it('splits a clip preserving source continuity', () => {

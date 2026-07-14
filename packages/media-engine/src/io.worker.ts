@@ -1,11 +1,30 @@
 /**
  * io.worker — OPFS I/O + demux lane (ARCHITECTURE.md §1.2).
- * Phase 2: boot/health + authoritative OPFS sync-access probe (worker-only API).
- * Phase 3 adds: streamed import, mp4box demux, keyframe indexing, thumbnails,
- * waveforms — all behind this same exposed API.
+ * Owns all project persistence (snapshots + ops.log) and the import pipeline.
+ * Import progress streams to the main thread via 'job' events.
  */
-import { getStorageEstimate, hasOpfs, probeOpfsSyncAccess } from '@ave/storage';
+import {
+  CommandEnvelopeSchema,
+  ProjectSchema,
+  type CommandEnvelope,
+  type Project,
+} from '@ave/core-timeline';
+import {
+  appendLines,
+  getDirHandle,
+  getStorageEstimate,
+  hasOpfs,
+  opfsPaths,
+  probeOpfsSyncAccess,
+  readJson,
+  readRegistry,
+  requestPersistence,
+  upsertRegistryEntry,
+  writeJson,
+  type ProjectRegistryEntry,
+} from '@ave/storage';
 import { expose, type RpcEndpoint } from '@ave/workers-rpc';
+import { runImport, type ImportJobEvent, type ImportRequest } from './import/importer';
 
 export interface IoWorkerDescription {
   name: 'io';
@@ -13,6 +32,27 @@ export interface IoWorkerDescription {
   opfsSyncAccess: boolean;
   quotaBytes: number | null;
   usageBytes: number | null;
+}
+
+export interface IoWorkerEvents extends Record<string, unknown> {
+  job: ImportJobEvent;
+}
+
+let emitJob: (event: ImportJobEvent) => void = () => undefined;
+
+async function registryEntryFor(
+  project: Project,
+  createdAt?: number,
+): Promise<ProjectRegistryEntry> {
+  const existing = (await readRegistry()).find((p) => p.id === project.id);
+  return {
+    id: project.id,
+    name: project.name,
+    createdAt: existing?.createdAt ?? createdAt ?? Date.now(),
+    modifiedAt: Date.now(),
+    width: project.settings.width,
+    height: project.settings.height,
+  };
 }
 
 const api = {
@@ -28,8 +68,45 @@ const api = {
       usageBytes: estimate.usageBytes,
     };
   },
+
+  listProjects: (): Promise<ProjectRegistryEntry[]> => readRegistry(),
+
+  createProject: async (project: Project): Promise<void> => {
+    ProjectSchema.parse(project);
+    // Precious tier: ask the browser not to evict our data (§2.3).
+    await requestPersistence();
+    await getDirHandle(opfsPaths.projectDir(project.id), { create: true });
+    await writeJson(opfsPaths.projectManifest(project.id), project);
+    await upsertRegistryEntry(await registryEntryFor(project));
+  },
+
+  loadProject: async (projectId: string): Promise<Project | null> => {
+    const raw = await readJson<unknown>(opfsPaths.projectManifest(projectId));
+    if (!raw) return null;
+    const parsed = ProjectSchema.safeParse(raw);
+    return parsed.success ? parsed.data : null;
+  },
+
+  /** Snapshot write — atomic replace; registry modifiedAt refreshed. */
+  saveSnapshot: async (project: Project): Promise<void> => {
+    ProjectSchema.parse(project);
+    await writeJson(opfsPaths.projectManifest(project.id), project);
+    await upsertRegistryEntry(await registryEntryFor(project));
+  },
+
+  /** Durable command journal — fsync'd append before the UI confirms (§2.3). */
+  appendOps: async (projectId: string, commands: CommandEnvelope[]): Promise<void> => {
+    for (const command of commands) CommandEnvelopeSchema.parse(command);
+    await appendLines(
+      opfsPaths.opsLog(projectId),
+      commands.map((c) => JSON.stringify(c)),
+    );
+  },
+
+  importAsset: (request: ImportRequest) => runImport(request, (event) => emitJob(event)),
 };
 
 export type IoWorkerApi = typeof api;
 
-expose(api, self as unknown as RpcEndpoint);
+const handle = expose<IoWorkerApi, IoWorkerEvents>(api, self as unknown as RpcEndpoint);
+emitJob = (event) => handle.emit('job', event);

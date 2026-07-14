@@ -7,8 +7,11 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
+    "@ave/core-timeline": "workspace:*",
     "@ave/gpu": "workspace:*",
     "@ave/storage": "workspace:*",
-    "@ave/workers-rpc": "workspace:*"
+    "@ave/workers-rpc": "workspace:*",
+    "mp4-muxer": "^5.1.0",
+    "mp4box": "^0.5.3"
   }
 }

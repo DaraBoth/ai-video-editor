@@ -5,13 +5,7 @@
  * exact document state, always.
  */
 import { CommandPayloadSchemas, type CommandEnvelope } from './commands';
-import {
-  AssetSchema,
-  type Clip,
-  type MediaClip,
-  type Project,
-  type Track,
-} from './schema';
+import { AssetSchema, type Clip, type MediaClip, type Project, type Track } from './schema';
 
 export class CommandError extends Error {
   constructor(
@@ -81,9 +75,7 @@ function rippleShift(track: Track, fromUs: number, deltaUs: number): Track {
   return withClips(
     track,
     track.clips.map((clip) =>
-      clip.timelineInUs >= fromUs
-        ? { ...clip, timelineInUs: clip.timelineInUs + deltaUs }
-        : clip,
+      clip.timelineInUs >= fromUs ? { ...clip, timelineInUs: clip.timelineInUs + deltaUs } : clip,
     ),
   );
 }
@@ -122,6 +114,21 @@ export function applyCommand(project: Project, command: CommandEnvelope): Projec
       const assets = { ...project.assets };
       delete assets[assetId];
       return bump({ ...project, assets });
+    }
+
+    case 'asset.setAnalysis': {
+      const { assetId, kind, status } = CommandPayloadSchemas['asset.setAnalysis'].parse(
+        command.payload,
+      );
+      const asset = project.assets[assetId];
+      if (!asset) throw new CommandError(`asset not found: ${assetId}`);
+      return bump({
+        ...project,
+        assets: {
+          ...project.assets,
+          [assetId]: { ...asset, analysis: { ...asset.analysis, [kind]: status } },
+        },
+      });
     }
 
     case 'project.rename': {
@@ -267,7 +274,11 @@ export function applyCommand(project: Project, command: CommandEnvelope): Projec
           ...right,
           words: right.words
             .filter((w) => w.endUs > offset)
-            .map((w) => ({ ...w, startUs: Math.max(0, w.startUs - offset), endUs: w.endUs - offset })),
+            .map((w) => ({
+              ...w,
+              startUs: Math.max(0, w.startUs - offset),
+              endUs: w.endUs - offset,
+            })),
         };
       }
       const clips = [...track.clips];

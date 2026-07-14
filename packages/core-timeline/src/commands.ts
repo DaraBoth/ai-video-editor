@@ -123,6 +123,13 @@ export const CommandPayloadSchemas = {
     .strict(),
   'asset.register': z.object({ asset: AssetSchema }).strict(),
   'asset.remove': z.object({ assetId: z.string() }).strict(),
+  'asset.setAnalysis': z
+    .object({
+      assetId: z.string(),
+      kind: z.string().min(1),
+      status: z.enum(['none', 'queued', 'running', 'done', 'failed']),
+    })
+    .strict(),
   'settings.update': z.object({ patch: ProjectSettingsSchema.partial() }).strict(),
   'project.rename': z.object({ name: z.string().min(1) }).strict(),
 } as const;

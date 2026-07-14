@@ -6,6 +6,7 @@
  * context-pack builder, suggestion compiler.
  */
 import { expose, type RpcEndpoint } from '@ave/workers-rpc';
+import { runGuild, type ContextPack, type GuildResult } from './guild';
 import { createOpenRouterClient, type OpenRouterClient } from './openrouter';
 
 export interface AgentsWorkerDescription {
@@ -38,7 +39,58 @@ const api = {
     state.falApiKey = keys.falApiKey || null;
     return state.client !== null;
   },
+
+  /** Full guild pass. Requires configure() with an OpenRouter key first. */
+  generatePlan: async (payload: {
+    pack: ContextPack;
+    models: { director: string; utility: string };
+  }): Promise<GuildResult> => {
+    if (!state.client) {
+      throw new Error('OpenRouter key not configured — add it in Settings');
+    }
+    return runGuild(state.client, payload.pack, payload.models);
+  },
+
+  /** NL chat → one of the app's executable intents + a short reply. */
+  chatCommand: async (payload: {
+    message: string;
+    projectSummary: string;
+    model: string;
+  }): Promise<{ reply: string; action: ChatAction }> => {
+    if (!state.client) {
+      throw new Error('OpenRouter key not configured — add it in Settings');
+    }
+    const result = await state.client.chatJson<{ reply: string; action: ChatAction }>({
+      model: payload.model,
+      maxTokens: 400,
+      messages: [
+        {
+          role: 'system',
+          content: `You are the chat brain of a local video editor. You can trigger exactly these actions: "remove-silences" (cut all detected pauses), "auto-captions" (generate subtitle clips from the transcript), "run-review" (generate the AI review), "undo", or "none" (just answer). Choose the single best action for the user's request and reply in one or two friendly sentences describing what you did or advising them. If the request needs manual timeline work, action is "none" and the reply explains how to do it.`,
+        },
+        { role: 'user', content: `PROJECT: ${payload.projectSummary}\n\nUSER: ${payload.message}` },
+      ],
+      jsonSchema: {
+        name: 'chat_action',
+        schema: {
+          type: 'object',
+          additionalProperties: false,
+          required: ['reply', 'action'],
+          properties: {
+            reply: { type: 'string' },
+            action: {
+              type: 'string',
+              enum: ['remove-silences', 'auto-captions', 'run-review', 'undo', 'none'],
+            },
+          },
+        },
+      },
+    });
+    return result;
+  },
 };
+
+export type ChatAction = 'remove-silences' | 'auto-captions' | 'run-review' | 'undo' | 'none';
 
 export type AgentsWorkerApi = typeof api;
 

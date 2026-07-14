@@ -8,6 +8,7 @@
   },
   "dependencies": {
     "@ave/gpu": "workspace:*",
-    "@ave/workers-rpc": "workspace:*"
+    "@ave/workers-rpc": "workspace:*",
+    "@huggingface/transformers": "^3.7.0"
   }
 }

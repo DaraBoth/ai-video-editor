@@ -8,15 +8,16 @@ import {
   createIoWorker,
   createRenderWorker,
   type IoWorkerApi,
+  type IoWorkerEvents,
   type RenderWorkerApi,
 } from '@ave/media-engine';
-import { createMlWorker, type MlWorkerApi } from '@ave/ml';
+import { createMlWorker, type MlWorkerApi, type MlWorkerEvents } from '@ave/ml';
 import { wrap, type Remote, type RpcEndpoint } from '@ave/workers-rpc';
 
 export interface WorkerFleet {
-  io: Remote<IoWorkerApi>;
+  io: Remote<IoWorkerApi, IoWorkerEvents>;
   render: Remote<RenderWorkerApi>;
-  ml: Remote<MlWorkerApi>;
+  ml: Remote<MlWorkerApi, MlWorkerEvents>;
   agents: Remote<AgentsWorkerApi>;
 }
 
@@ -29,9 +30,9 @@ let fleet: WorkerFleet | null = null;
 export function getWorkerFleet(): WorkerFleet {
   if (!fleet) {
     fleet = {
-      io: wrap<IoWorkerApi>(createIoWorker() as unknown as RpcEndpoint),
+      io: wrap<IoWorkerApi, IoWorkerEvents>(createIoWorker() as unknown as RpcEndpoint),
       render: wrap<RenderWorkerApi>(createRenderWorker() as unknown as RpcEndpoint),
-      ml: wrap<MlWorkerApi>(createMlWorker() as unknown as RpcEndpoint),
+      ml: wrap<MlWorkerApi, MlWorkerEvents>(createMlWorker() as unknown as RpcEndpoint),
       agents: wrap<AgentsWorkerApi>(createAgentsWorker() as unknown as RpcEndpoint),
     };
   }

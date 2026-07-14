@@ -52,9 +52,19 @@ packages/ui            design tokens
 | ----- | -------------------------------------------------------------------------- | ------------------------- |
 | 1     | Architecture blueprint & schemas                                           | ✅ `docs/ARCHITECTURE.md` |
 | 2     | Scaffolding: monorepo, COOP/COEP, workers, RPC, capability tiers, settings | ✅                        |
-| 3     | OPFS import pipeline, demux, keyframe index, thumbnails/waveforms          | ⏳ next                   |
-| 4     | Playback: decode pool, WebGPU compositor, audio clock                      | —                         |
-| 5     | Timeline UI + command system (manual editing complete)                     | —                         |
-| 6     | Local ML: Whisper, silence/scene detection                                 | —                         |
-| 7     | Agent guild + AI Review screen                                             | —                         |
-| 8     | Chat commands, export, fal.ai B-roll, polish                               | —                         |
+| 3     | OPFS import pipeline, mp4box demux, keyframe index, thumbnails             | ✅                        |
+| 4     | Playback: WebCodecs decode, compositor, audio master clock, transport      | ✅                        |
+| 5     | Timeline UI + full command reducer (trim/split/move/ripple/undo)           | ✅                        |
+| 6     | Local ML: Whisper transcription, silence detection, auto-captions          | ✅                        |
+| 7     | Agent guild + AI Review (offline heuristics + cloud enrichment)            | ✅                        |
+| 8     | Export (VideoEncoder + AAC + mp4-muxer, caption burn-in), chat commands    | ✅                        |
+
+### Post-MVP upgrades (tracked, not yet built)
+
+- WebGPU effect graph (grades/LUTs/transitions in WGSL) — the compositor currently draws the
+  universally-compatible 2D path; its module interface is WebGPU-ready.
+- HyperFrames overlay lane (title cards / motion graphics) — contract frozen in `@ave/overlays`.
+- fal.ai B-roll generation (P2 in the feature matrix).
+- Streamed audio decode for very large sources (current cap: 400 MB per asset for playback
+  audio; silent above that).
+- Waveform strips + filmstrip thumbnails rendered on timeline clips.

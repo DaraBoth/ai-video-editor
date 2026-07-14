@@ -36,6 +36,9 @@ export const opfsPaths = {
     kind: 'transcript' | 'silence' | 'scenes' | 'motion',
   ) => `projects/${projectId}/analysis/${assetId}/${kind}.json`,
 
+  exportsDir: (projectId: string) => `projects/${projectId}/exports`,
+  exportFile: (projectId: string, name: string) => `projects/${projectId}/exports/${name}.mp4`,
+
   compositionsDir: (projectId: string) => `projects/${projectId}/compositions`,
   composition: (projectId: string, name: string) =>
     `projects/${projectId}/compositions/${name}.html`,

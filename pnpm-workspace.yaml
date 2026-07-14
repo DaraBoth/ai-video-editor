@@ -4,3 +4,8 @@ packages:
 
 allowBuilds:
   esbuild: true
+  # Node-only optional deps of @huggingface/transformers — the browser uses
+  # onnxruntime-web, so their native postinstall steps are unnecessary here.
+  onnxruntime-node: false
+  protobufjs: false
+  sharp: false
