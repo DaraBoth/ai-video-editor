@@ -1,0 +1,13 @@
+{
+  "name": "@ave/ml",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@ave/gpu": "workspace:*",
+    "@ave/workers-rpc": "workspace:*"
+  }
+}

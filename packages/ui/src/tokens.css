@@ -1,0 +1,30 @@
+/* @ave/ui design tokens — single source for color/spacing/type across the app. */
+:root {
+  /* Surfaces (dark editor chrome) */
+  --ave-bg: #0e0f12;
+  --ave-surface: #16181d;
+  --ave-surface-2: #1d2026;
+  --ave-border: #2a2e36;
+
+  /* Text */
+  --ave-text: #e8eaed;
+  --ave-text-dim: #9aa0aa;
+  --ave-text-faint: #6b7280;
+
+  /* Accent & status */
+  --ave-accent: #7c8cff;
+  --ave-accent-strong: #5b6cff;
+  --ave-ok: #34d399;
+  --ave-warn: #fbbf24;
+  --ave-err: #f87171;
+
+  /* Type */
+  --ave-font:
+    'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --ave-font-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+
+  /* Spacing / radii */
+  --ave-radius: 10px;
+  --ave-radius-sm: 6px;
+  --ave-gap: 12px;
+}

@@ -1,0 +1,14 @@
+{
+  "name": "@ave/media-engine",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@ave/gpu": "workspace:*",
+    "@ave/storage": "workspace:*",
+    "@ave/workers-rpc": "workspace:*"
+  }
+}

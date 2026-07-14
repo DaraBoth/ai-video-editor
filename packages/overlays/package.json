@@ -1,0 +1,12 @@
+{
+  "name": "@ave/overlays",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@ave/core-timeline": "workspace:*"
+  }
+}
