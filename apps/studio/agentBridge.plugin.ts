@@ -80,6 +80,9 @@ export function agentBridge(): Plugin {
       server.ws.on('ave:agent-event', (data: unknown) => {
         appendFileSync(outboxPath, `${JSON.stringify({ ...(data as object), t: Date.now() })}\n`);
       });
+      server.ws.on('connection', () => {
+        appendFileSync(outboxPath, `${JSON.stringify({ type: 'client-connected', t: Date.now() })}\n`);
+      });
 
       // Local file access endpoints.
       server.middlewares.use((req, res, next) => {

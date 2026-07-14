@@ -52,8 +52,6 @@ export interface ExportWorkerEvents extends Record<string, unknown> {
 
 let emitProgress: (event: ExportProgressEvent) => void = () => undefined;
 
-const AUDIO_CHUNK_FRAMES = 4800; // 100ms @ 48k
-
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }

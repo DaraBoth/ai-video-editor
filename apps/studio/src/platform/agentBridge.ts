@@ -60,6 +60,9 @@ function statusSnapshot(): Record<string, unknown> {
       assetId: a.id,
       fileName: a.fileName,
       durationS: a.media.durationUs / 1_000_000,
+      video: a.media.video
+        ? { width: a.media.video.width, height: a.media.video.height, rotation: a.media.video.rotation, codec: a.media.video.codec }
+        : null,
       analysis: a.analysis,
     })),
     tracks: project.timeline.tracks.map((t) => ({
@@ -182,8 +185,12 @@ async function execute(command: AgentCommand): Promise<unknown> {
   }
 }
 
+let initialized = false;
+
 export function initAgentBridge(): void {
   if (!import.meta.hot) return; // production build — bridge is dev-only
+  if (initialized) return; // StrictMode double-mounts effects; one listener only
+  initialized = true;
 
   import.meta.hot.on('ave:agent-command', (raw: unknown) => {
     const command = raw as AgentCommand;

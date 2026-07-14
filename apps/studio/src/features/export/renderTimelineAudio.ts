@@ -93,9 +93,10 @@ export async function encodeTimelineAudioAac(
     output: (chunk, meta) => {
       const desc = meta?.decoderConfig?.description;
       if (!description && desc) {
-        const view =
-          desc instanceof ArrayBuffer ? new Uint8Array(desc) : new Uint8Array(desc.buffer, desc.byteOffset, desc.byteLength);
-        description = new Uint8Array(view); // own copy
+        const view = ArrayBuffer.isView(desc)
+          ? new Uint8Array(desc.buffer, desc.byteOffset, desc.byteLength)
+          : new Uint8Array(desc);
+        description = view.slice(); // own copy, detached from encoder internals
       }
       const data = new ArrayBuffer(chunk.byteLength);
       chunk.copyTo(data);

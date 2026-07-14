@@ -31,6 +31,14 @@ Scripts: `pnpm typecheck` · `pnpm lint` · `pnpm test` · `pnpm build` · `pnpm
 API keys (optional, for cloud AI): open **Settings** in the app — stored in
 localStorage only.
 
+## Agent-driven editing
+
+The editor is built to be driven by an external agent (Claude Code) while you
+watch: with `pnpm dev` running, an agent appends JSON commands to
+`agent/inbox.jsonl` (import a folder, auto-edit, cut to highlights, export) and
+reads results from `agent/outbox.jsonl`. The in-app **Video editor agent** card
+runs the same pipeline manually. Protocol: [AGENT.md](AGENT.md).
+
 ## Monorepo layout
 
 ```
