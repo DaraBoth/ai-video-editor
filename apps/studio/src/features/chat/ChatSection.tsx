@@ -1,11 +1,11 @@
-import { compileSilenceCuts, projectDurationUs } from '@ave/core-timeline';
+import { projectDurationUs } from '@ave/core-timeline';
 import type { ChatAction } from '@ave/agents';
 import { useRef, useState } from 'react';
 import { getWorkerFleet } from '../../platform/workers';
 import { useProject } from '../../stores/project';
 import { useSettings } from '../../stores/settings';
-import { loadSilence } from '../analysis/analyze';
-import { generateCaptionsForAsset } from '../captions/generateCaptions';
+import { generateAllCaptions, removeAllSilences } from '../agent/actions';
+import { runAutoEdit } from '../agent/autoEdit';
 import { useReview } from '../review/reviewStore';
 
 interface ChatMessage {
@@ -13,17 +13,20 @@ interface ChatMessage {
   text: string;
 }
 
+type LocalIntent = ChatAction | 'auto-edit';
+
 /** Fast local intent match — zero tokens for the common commands. */
-function localIntent(message: string): ChatAction | null {
+function localIntent(message: string): LocalIntent | null {
   const m = message.toLowerCase();
   if (/^undo\b/.test(m)) return 'undo';
+  if (/auto[- ]?edit|edit (everything|it all|all clips|my clips)/.test(m)) return 'auto-edit';
   if (/(remove|cut|delete).*(pause|silence|dead air)/.test(m)) return 'remove-silences';
   if (/(add|auto|generate|make).*(caption|subtitle)/.test(m)) return 'auto-captions';
   if (/(run|do|start|generate).*(review|analysis of my video|score)/.test(m)) return 'run-review';
   return null;
 }
 
-async function executeAction(action: ChatAction): Promise<string | null> {
+async function executeAction(action: LocalIntent): Promise<string | null> {
   const project = useProject.getState().project;
   if (!project) return 'Open a project first.';
 
@@ -36,44 +39,15 @@ async function executeAction(action: ChatAction): Promise<string | null> {
       void useReview.getState().generate();
       return 'Running the AI review — results appear above.';
     }
-    case 'auto-captions': {
-      let total = 0;
-      for (const asset of Object.values(project.assets)) {
-        if (asset.analysis.transcript === 'done') {
-          total += await generateCaptionsForAsset(asset.id);
-        }
-      }
-      return total > 0
-        ? `Added ${total} caption clips. (Run Analyze on more footage for more coverage.)`
-        : 'No transcripts available yet — hit Analyze on your footage first.';
+    case 'auto-edit': {
+      void runAutoEdit();
+      return 'Auto edit started — watch the agent panel above. (To pull in a new folder, use “Auto edit a folder…”.)';
     }
+    case 'auto-captions':
+      return (await generateAllCaptions()).message;
     case 'remove-silences': {
-      let cuts = 0;
-      let removedUs = 0;
-      for (const asset of Object.values(project.assets)) {
-        if (asset.analysis.silence !== 'done') continue;
-        const current = useProject.getState().project;
-        if (!current) break;
-        const silence = await loadSilence(current.id, asset.id);
-        if (!silence || silence.length === 0) continue;
-        const plan = compileSilenceCuts(current, asset.id, silence);
-        if (plan.cutCount === 0) continue;
-        const ok = await useProject
-          .getState()
-          .dispatch(`Remove ${plan.cutCount} pauses`, plan.commands, {
-            kind: 'chat',
-            messageId: 'chat',
-          });
-        if (ok) {
-          cuts += plan.cutCount;
-          removedUs += plan.removedUs;
-        }
-      }
-      if (cuts === 0) {
-        return 'No removable pauses found — run Analyze first, or the timeline is already tight.';
-      }
-      const finalDur = useProject.getState().project;
-      return `Cut ${cuts} pauses (−${(removedUs / 1_000_000).toFixed(1)}s). Timeline is now ${finalDur ? (projectDurationUs(finalDur) / 1_000_000).toFixed(1) : '?'}s. Ctrl+Z undoes everything.`;
+      const result = await removeAllSilences();
+      return result.ok ? `${result.message} Ctrl+Z undoes everything.` : result.message;
     }
     case 'none':
       return null;

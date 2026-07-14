@@ -13,12 +13,14 @@ import {
   appendLines,
   getDirHandle,
   getStorageEstimate,
+  getStorageRootKind,
   hasOpfs,
   opfsPaths,
   probeOpfsSyncAccess,
   readJson,
   readRegistry,
   requestPersistence,
+  setStorageRoot,
   upsertRegistryEntry,
   writeJson,
   type ProjectRegistryEntry,
@@ -57,6 +59,12 @@ async function registryEntryFor(
 
 const api = {
   ping: () => 'pong' as const,
+
+  /** Switch the storage root (user-picked local folder, or null for OPFS). */
+  setRoot: (payload: { root: FileSystemDirectoryHandle | null }): boolean => {
+    setStorageRoot(payload.root);
+    return getStorageRootKind() === 'local';
+  },
 
   describe: async (): Promise<IoWorkerDescription> => {
     const [syncAccess, estimate] = await Promise.all([probeOpfsSyncAccess(), getStorageEstimate()]);

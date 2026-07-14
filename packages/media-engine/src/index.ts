@@ -2,6 +2,7 @@ export * from './codecs';
 export * from './demux/mp4Demuxer';
 export * from './demux/videoMeta';
 export type {
+  EncodedAudioTrack,
   ExportProgressEvent,
   ExportRequest,
   ExportResult,

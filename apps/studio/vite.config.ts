@@ -1,5 +1,6 @@
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
+import { agentBridge } from './agentBridge.plugin';
 
 /**
  * Cross-origin isolation (ARCHITECTURE.md §5 risk #1).
@@ -18,7 +19,7 @@ const CROSS_ORIGIN_ISOLATION_HEADERS = {
 };
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), agentBridge()],
   worker: {
     format: 'es',
   },

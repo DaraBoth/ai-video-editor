@@ -2,6 +2,7 @@ import type { Asset } from '@ave/core-timeline';
 import { useState } from 'react';
 import { useProject } from '../../stores/project';
 import { analyzeAsset } from '../analysis/analyze';
+import { AgentCard } from '../agent/AgentCard';
 import { generateCaptionsForAsset } from '../captions/generateCaptions';
 import { ChatSection } from '../chat/ChatSection';
 import { ReviewSection } from '../review/ReviewSection';
@@ -88,6 +89,7 @@ export function AssistantPanel() {
 
   return (
     <div className="assistant">
+      <AgentCard />
       <section className="assistant-section">
         <h3>Local analysis</h3>
         {analyzable.length === 0 ? (

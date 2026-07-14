@@ -14,7 +14,7 @@ machine; only compact JSON metadata reaches cloud models, on explicit AI actions
 | App              | Vite · React 19 · TypeScript (strict) · Zustand                                          |
 | Media            | WebCodecs (hw decode/encode) · mp4box.js demux · mp4-muxer · FFmpeg.wasm (fallback lane) |
 | GPU              | WebGPU compositor (WGSL) · WebGL2 fallback                                               |
-| Storage          | OPFS (binaries) · IndexedDB (catalog)                                                    |
+| Storage          | User-picked local folder (File System Access API) or OPFS · IndexedDB (config)          |
 | Local ML         | Whisper via Transformers.js (WebGPU → WASM fallback)                                     |
 | Motion graphics  | HyperFrames composition format (Apache 2.0)                                              |
 | Cloud (optional) | OpenRouter (agent guild) · fal.ai (B-roll generation)                                    |

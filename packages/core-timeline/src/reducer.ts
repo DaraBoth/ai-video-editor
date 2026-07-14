@@ -348,6 +348,74 @@ export function applyCommand(project: Project, command: CommandEnvelope): Projec
       return bump(replaceTrack(project, trackIndex, withClips(track, clips)));
     }
 
+    case 'timeline.deleteRange': {
+      const { startUs, endUs } = CommandPayloadSchemas['timeline.deleteRange'].parse(
+        command.payload,
+      );
+      const cutLenUs = endUs - startUs;
+
+      const tracks = project.timeline.tracks.map((track) => {
+        const clips: Clip[] = [];
+        for (const clip of track.clips) {
+          const clipStart = clip.timelineInUs;
+          const clipEnd = clipStart + clip.durationUs;
+
+          if (clipEnd <= startUs) {
+            clips.push(clip); // entirely before the cut
+            continue;
+          }
+          if (clipStart >= endUs) {
+            clips.push({ ...clip, timelineInUs: clipStart - cutLenUs }); // shift left
+            continue;
+          }
+
+          // Overlapping the cut: keep the left and/or right remainder.
+          const leftDurUs = Math.max(0, startUs - clipStart);
+          const rightDurUs = Math.max(0, clipEnd - endUs);
+
+          if (leftDurUs > 0) {
+            let left: Clip = { ...clip, durationUs: leftDurUs };
+            if (left.kind === 'subtitle' && left.words) {
+              left = { ...left, words: left.words.filter((w) => w.startUs < leftDurUs) };
+            }
+            clips.push(left);
+          }
+          if (rightDurUs > 0) {
+            const consumedUs = endUs - clipStart; // clip-relative start of the right piece
+            // Deterministic derived id — the reducer must not invent randomness.
+            let right: Clip = {
+              ...clip,
+              id: leftDurUs > 0 ? `${clip.id}~r${startUs}` : clip.id,
+              timelineInUs: startUs,
+              durationUs: rightDurUs,
+            };
+            if (right.kind === 'media') {
+              const sourceDelta = Math.round(
+                (consumedUs * right.speed.num) / right.speed.den,
+              );
+              right = { ...right, sourceInUs: right.sourceInUs + sourceDelta };
+            }
+            if (right.kind === 'subtitle' && right.words) {
+              right = {
+                ...right,
+                words: right.words
+                  .filter((w) => w.endUs > consumedUs)
+                  .map((w) => ({
+                    ...w,
+                    startUs: Math.max(0, w.startUs - consumedUs),
+                    endUs: w.endUs - consumedUs,
+                  })),
+              };
+            }
+            clips.push(right);
+          }
+        }
+        return withClips(track, clips);
+      });
+
+      return bump({ ...project, timeline: { tracks } });
+    }
+
     case 'effect.add':
     case 'effect.remove':
     case 'effect.setParam':

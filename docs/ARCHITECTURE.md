@@ -105,7 +105,17 @@ WebCodecs gives hardware decode/encode at native speed with zero wasm-heap press
 
 ---
 
-## 2. Storage & I/O Blueprint (OPFS)
+## 2. Storage & I/O Blueprint (OPFS or user-picked local folder)
+
+> **v1.2 (2026-07-14):** the storage root is configurable. Default is OPFS; via the
+> File System Access API (`showDirectoryPicker`, readwrite) the user can point the app at a
+> real folder on any drive — every path below then resolves inside it, as plain files they can
+> back up. Rationale: OPFS lives inside the browser profile (typically C:), which is hostile to
+> multi-GB footage on a small system drive. The picked handle persists in IndexedDB and is
+> re-permissioned per session; it is pushed to every worker (handles are structured-cloneable).
+> The sync-access fast lane applies only to OPFS; local folders use writable streams. Writers
+> retry partial writes and FAIL on zero progress + verify copied byte counts — a full disk
+> aborts an import instead of corrupting it.
 
 ### 2.1 Layout
 

@@ -8,6 +8,13 @@ import { type IoWorkerDescription, type RenderWorkerDescription } from '@ave/med
 import { type MlWorkerDescription } from '@ave/ml';
 import { create } from 'zustand';
 import { detectCapabilities, hardBlockers, type CapabilityReport } from '../platform/capabilities';
+import {
+  forgetStorageRoot,
+  isDirectoryPickerSupported,
+  pickStorageFolder,
+  reconnectStorageRoot,
+  restoreStorageRoot,
+} from '../platform/storageRoot';
 import { getWorkerFleet, WORKER_NAMES, type WorkerName } from '../platform/workers';
 import { useSettings } from './settings';
 
@@ -20,13 +27,27 @@ export interface WorkerDescriptions {
   agents: AgentsWorkerDescription | null;
 }
 
+export interface StorageLocation {
+  kind: 'opfs' | 'local';
+  folderName: string | null;
+  /** Persisted folder exists but needs a user-gesture permission grant. */
+  needsReconnect: boolean;
+  pickerSupported: boolean;
+}
+
 export interface SystemState {
   bootPhase: 'idle' | 'detecting' | 'starting-workers' | 'ready' | 'blocked';
   report: CapabilityReport | null;
   blockers: string[];
   workerStatus: Record<WorkerName, WorkerStatus>;
   workers: WorkerDescriptions;
+  storage: StorageLocation;
+  /** Bumped whenever the storage root changes — project lists re-read on it. */
+  storageVersion: number;
   boot(): Promise<void>;
+  chooseStorageFolder(): Promise<void>;
+  reconnectStorage(): Promise<void>;
+  useBrowserStorage(): Promise<void>;
 }
 
 export const useSystem = create<SystemState>()((set, get) => ({
@@ -35,6 +56,35 @@ export const useSystem = create<SystemState>()((set, get) => ({
   blockers: [],
   workerStatus: { io: 'booting', render: 'booting', ml: 'booting', agents: 'booting' },
   workers: { io: null, render: null, ml: null, agents: null },
+  storage: { kind: 'opfs', folderName: null, needsReconnect: false, pickerSupported: true },
+  storageVersion: 0,
+
+  chooseStorageFolder: async () => {
+    const folderName = await pickStorageFolder();
+    if (folderName) {
+      set((s) => ({
+        storage: { ...s.storage, kind: 'local', folderName, needsReconnect: false },
+        storageVersion: s.storageVersion + 1,
+      }));
+    }
+  },
+
+  reconnectStorage: async () => {
+    if (await reconnectStorageRoot()) {
+      set((s) => ({
+        storage: { ...s.storage, kind: 'local', needsReconnect: false },
+        storageVersion: s.storageVersion + 1,
+      }));
+    }
+  },
+
+  useBrowserStorage: async () => {
+    await forgetStorageRoot();
+    set((s) => ({
+      storage: { ...s.storage, kind: 'opfs', folderName: null, needsReconnect: false },
+      storageVersion: s.storageVersion + 1,
+    }));
+  },
 
   boot: async () => {
     if (get().bootPhase !== 'idle') return;
@@ -71,6 +121,24 @@ export const useSystem = create<SystemState>()((set, get) => ({
     const { openrouterApiKey, falApiKey } = useSettings.getState();
     if (openrouterApiKey || falApiKey) {
       await fleet.agents.configure({ openrouterApiKey, falApiKey }).catch(() => false);
+    }
+
+    // Restore the user's storage folder (needs workers up to receive the root).
+    try {
+      const restored = await restoreStorageRoot();
+      set((s) => ({
+        storage: {
+          kind: restored && restored.permission === 'granted' ? 'local' : 'opfs',
+          folderName: restored?.folderName ?? null,
+          needsReconnect: restored?.permission === 'prompt',
+          pickerSupported: isDirectoryPickerSupported(),
+        },
+        storageVersion: s.storageVersion + 1,
+      }));
+    } catch {
+      set((s) => ({
+        storage: { ...s.storage, pickerSupported: isDirectoryPickerSupported() },
+      }));
     }
 
     set({ bootPhase: 'ready' });

@@ -17,13 +17,15 @@ export function ProjectsCard() {
   const [presetKey, setPresetKey] = useState(ASPECT_PRESETS[0]!.key);
   const [busy, setBusy] = useState(false);
 
+  const storageVersion = useSystem((s) => s.storageVersion);
+
   useEffect(() => {
     if (bootPhase !== 'ready') return;
     void getWorkerFleet()
       .io.listProjects()
       .then(setProjects)
       .catch(() => setProjects([]));
-  }, [bootPhase]);
+  }, [bootPhase, storageVersion]);
 
   const onCreate = async () => {
     const preset = ASPECT_PRESETS.find((p) => p.key === presetKey) ?? ASPECT_PRESETS[0]!;

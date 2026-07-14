@@ -6,7 +6,17 @@
  * context-pack builder, suggestion compiler.
  */
 import { expose, type RpcEndpoint } from '@ave/workers-rpc';
-import { runGuild, type ContextPack, type GuildResult } from './guild';
+import {
+  pickHighlights,
+  planAssembly,
+  runGuild,
+  type AssemblyPlan,
+  type ClipDigest,
+  type ContextPack,
+  type GuildResult,
+  type HighlightPlan,
+  type HighlightRequest,
+} from './guild';
 import { createOpenRouterClient, type OpenRouterClient } from './openrouter';
 
 export interface AgentsWorkerDescription {
@@ -49,6 +59,21 @@ const api = {
       throw new Error('OpenRouter key not configured — add it in Settings');
     }
     return runGuild(state.client, payload.pack, payload.models);
+  },
+
+  /** Narrative ordering for auto-assembly. */
+  planAssembly: async (payload: { clips: ClipDigest[]; model: string }): Promise<AssemblyPlan> => {
+    if (!state.client) throw new Error('OpenRouter key not configured — add it in Settings');
+    return planAssembly(state.client, payload.model, payload.clips);
+  },
+
+  /** Best-N-seconds window selection for short cuts. */
+  pickHighlights: async (payload: {
+    request: HighlightRequest;
+    model: string;
+  }): Promise<HighlightPlan> => {
+    if (!state.client) throw new Error('OpenRouter key not configured — add it in Settings');
+    return pickHighlights(state.client, payload.model, payload.request);
   },
 
   /** NL chat → one of the app's executable intents + a short reply. */

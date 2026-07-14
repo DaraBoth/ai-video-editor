@@ -132,6 +132,12 @@ export const CommandPayloadSchemas = {
     .strict(),
   'settings.update': z.object({ patch: ProjectSettingsSchema.partial() }).strict(),
   'project.rename': z.object({ name: z.string().min(1) }).strict(),
+  /** Atomic all-tracks ripple cut: remove [startUs, endUs) and close the gap
+   *  on EVERY track — the only way bulk edits keep video/captions in sync. */
+  'timeline.deleteRange': z
+    .object({ startUs: UsSchema, endUs: UsSchema })
+    .strict()
+    .refine((r) => r.endUs > r.startUs, 'endUs must be after startUs'),
 } as const;
 
 export type CommandType = keyof typeof CommandPayloadSchemas;

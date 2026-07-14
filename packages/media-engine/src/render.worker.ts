@@ -9,7 +9,7 @@
  */
 import type { Project, Track } from '@ave/core-timeline';
 import { computeRenderTier, probeWebGl2, probeWebGpu, type RenderTier } from '@ave/gpu';
-import { readFileBlob } from '@ave/storage';
+import { readFileBlob, setStorageRoot } from '@ave/storage';
 import { expose, type RpcEndpoint } from '@ave/workers-rpc';
 import { probeWebCodecs, type WebCodecsSupport } from './codecs';
 import { activeClipAt, drawBackground, drawMediaLayer, drawSubtitle } from './playback/compositor';
@@ -60,8 +60,18 @@ function getVideoSource(assetId: string, path: string): Promise<VideoSource | nu
   if (!source) {
     source = (async () => {
       const blob = await readFileBlob(path);
-      if (!blob) return null;
-      return VideoSource.open(blob);
+      if (!blob) {
+        console.warn(`[render] asset file missing in storage: ${path}`);
+        return null;
+      }
+      try {
+        return await VideoSource.open(blob);
+      } catch (err) {
+        // Corrupt/incomplete copy (e.g. import onto a full disk). Log once;
+        // the cached null prevents repeated parse attempts + rejection spam.
+        console.warn(`[render] cannot open ${path}:`, err instanceof Error ? err.message : err);
+        return null;
+      }
     })();
     videoSources.set(assetId, source);
   }
@@ -186,6 +196,20 @@ function scheduleTick(): void {
 
 const api = {
   ping: () => 'pong' as const,
+
+  /** Switch the storage root (user-picked local folder, or null for OPFS). */
+  setRoot: (payload: { root: FileSystemDirectoryHandle | null }): boolean => {
+    setStorageRoot(payload.root);
+    // Cached sources point into the old root — rebuild lazily.
+    for (const source of readySources.values()) source.dispose();
+    readySources.clear();
+    videoSources.clear();
+    for (const bitmap of readyImages.values()) bitmap.close();
+    readyImages.clear();
+    imageSources.clear();
+    if (state.project) warmSources(state.project);
+    return true;
+  },
 
   describe: async (): Promise<RenderWorkerDescription> => {
     const webgpu = await probeWebGpu();

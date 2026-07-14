@@ -154,40 +154,60 @@ export function TimelinePanel() {
     const { mode, clipId, trackId, dxPx, dTrack } = drag;
     setDrag(null);
 
-    const deltaUs = snapUsToFrame(Math.max(-durationUs, Math.round(dxPx / pxPerUs)), fps);
     const track = tracks.find((t) => t.id === trackId);
     const clip = track?.clips.find((c) => c.id === clipId);
     if (!track || !clip) return;
-    if (deltaUs === 0 && dTrack === 0) return;
+
+    // Deltas can be negative — snap TARGET POSITIONS (always ≥ 0), never deltas.
+    const rawDeltaUs = Math.round(dxPx / pxPerUs);
+    if (rawDeltaUs === 0 && dTrack === 0) return;
 
     if (mode === 'move') {
       const fromIndex = tracks.findIndex((t) => t.id === trackId);
       const targetIndex = Math.min(tracks.length - 1, Math.max(0, fromIndex + dTrack));
       const target = tracks[targetIndex]!;
       const toTrackId = target.kind === track.kind && !target.locked ? target.id : trackId;
+      const toTimelineInUs = snapUsToFrame(Math.max(0, clip.timelineInUs + rawDeltaUs), fps);
+      if (toTrackId === trackId && toTimelineInUs === clip.timelineInUs) return;
       void dispatch('Move clip', [
-        {
-          type: 'clip.move',
-          payload: {
-            clipId,
-            toTrackId,
-            toTimelineInUs: Math.max(0, clip.timelineInUs + deltaUs),
-          },
-        },
+        { type: 'clip.move', payload: { clipId, toTrackId, toTimelineInUs } },
       ]);
-    } else {
-      void dispatch('Trim clip', [
-        {
-          type: 'clip.trim',
-          payload: {
-            clipId,
-            edge: mode === 'trim-start' ? 'start' : 'end',
-            deltaUs,
-            ripple: false,
-          },
-        },
-      ]);
+      return;
     }
+
+    const minDurUs = frameToUs(1, fps);
+    let deltaUs: number;
+    if (mode === 'trim-start') {
+      // New start edge: within [0 …] and leaving at least one frame of clip.
+      const newStart = snapUsToFrame(
+        Math.min(
+          clip.timelineInUs + clip.durationUs - minDurUs,
+          Math.max(0, clip.timelineInUs + rawDeltaUs),
+        ),
+        fps,
+      );
+      deltaUs = newStart - clip.timelineInUs;
+    } else {
+      // New end edge: at least one frame after the start.
+      const newEnd = snapUsToFrame(
+        Math.max(clip.timelineInUs + minDurUs, clip.timelineInUs + clip.durationUs + rawDeltaUs),
+        fps,
+      );
+      deltaUs = newEnd - (clip.timelineInUs + clip.durationUs);
+    }
+    if (deltaUs === 0) return;
+
+    void dispatch('Trim clip', [
+      {
+        type: 'clip.trim',
+        payload: {
+          clipId,
+          edge: mode === 'trim-start' ? 'start' : 'end',
+          deltaUs,
+          ripple: false,
+        },
+      },
+    ]);
   };
 
   const onSplit = () => {

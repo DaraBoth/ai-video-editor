@@ -8,19 +8,30 @@
  * Audio arrives pre-mixed from the main thread's OfflineAudioContext.
  */
 import { frameToUs, projectDurationUs, type Project } from '@ave/core-timeline';
-import { getFileHandle, getDirHandle, opfsPaths, readFileBlob } from '@ave/storage';
+import { getFileHandle, getDirHandle, opfsPaths, readFileBlob, setStorageRoot } from '@ave/storage';
 import { expose, type RpcEndpoint } from '@ave/workers-rpc';
 import { FileSystemWritableFileStreamTarget, Muxer } from 'mp4-muxer';
 import { activeClipAt, drawBackground, drawMediaLayer, drawSubtitle } from './playback/compositor';
 import { VideoSource } from './playback/videoSource';
+
+/** Pre-encoded AAC (main-thread segmented mixdown) — workers can't run AudioContexts. */
+export interface EncodedAudioTrack {
+  codec: 'mp4a.40.2';
+  sampleRate: number;
+  numberOfChannels: 2;
+  /** AudioSpecificConfig from the encoder's decoderConfig metadata. */
+  description: Uint8Array | null;
+  chunks: Array<{ data: ArrayBuffer; timestamp: number; duration: number }>;
+}
 
 export interface ExportRequest {
   project: Project;
   jobId: string;
   fileName: string;
   videoBitrate: number;
-  /** Pre-mixed stereo PCM (from the main thread's OfflineAudioContext). */
-  audio: { left: Float32Array; right: Float32Array; sampleRate: number } | null;
+  audio: EncodedAudioTrack | null;
+  /** User-picked local storage folder (null → OPFS). Fresh worker needs it. */
+  storageRoot: FileSystemDirectoryHandle | null;
 }
 
 export interface ExportProgressEvent {
@@ -59,45 +70,30 @@ async function pickVideoCodec(width: number, height: number, bitrate: number): P
   throw new Error('no supported H.264 encoder profile on this device');
 }
 
-async function encodeAudio(
+function muxEncodedAudio(
   muxer: Muxer<FileSystemWritableFileStreamTarget>,
-  audio: NonNullable<ExportRequest['audio']>,
-): Promise<void> {
-  const { left, right, sampleRate } = audio;
-  const encoder = await new Promise<AudioEncoder>((resolve, reject) => {
-    const enc = new AudioEncoder({
-      output: (chunk, meta) => muxer.addAudioChunk(chunk, meta ?? {}),
-      error: reject,
-    });
-    enc.configure({
-      codec: 'mp4a.40.2',
-      sampleRate,
-      numberOfChannels: 2,
-      bitrate: 192_000,
-    });
-    resolve(enc);
-  });
-
-  const total = left.length;
-  for (let offset = 0; offset < total; offset += AUDIO_CHUNK_FRAMES) {
-    const frames = Math.min(AUDIO_CHUNK_FRAMES, total - offset);
-    const planar = new Float32Array(frames * 2);
-    planar.set(left.subarray(offset, offset + frames), 0);
-    planar.set(right.subarray(offset, offset + frames), frames);
-    encoder.encode(
-      new AudioData({
-        format: 'f32-planar',
-        sampleRate,
-        numberOfFrames: frames,
-        numberOfChannels: 2,
-        timestamp: Math.round((offset / sampleRate) * 1_000_000),
-        data: planar,
-      }),
+  audio: EncodedAudioTrack,
+): void {
+  let first = true;
+  for (const chunk of audio.chunks) {
+    muxer.addAudioChunkRaw(
+      new Uint8Array(chunk.data),
+      'key',
+      chunk.timestamp,
+      chunk.duration,
+      first
+        ? {
+            decoderConfig: {
+              codec: audio.codec,
+              sampleRate: audio.sampleRate,
+              numberOfChannels: audio.numberOfChannels,
+              ...(audio.description ? { description: audio.description } : {}),
+            },
+          }
+        : undefined,
     );
-    while (encoder.encodeQueueSize > 8) await sleep(2);
+    first = false;
   }
-  await encoder.flush();
-  encoder.close();
 }
 
 const api = {
@@ -105,6 +101,7 @@ const api = {
 
   exportVideo: async (request: ExportRequest): Promise<ExportResult> => {
     const { project, jobId, fileName, videoBitrate, audio } = request;
+    setStorageRoot(request.storageRoot);
     const progress = (pct: number, message: string) =>
       emitProgress({ jobId, pct: Math.min(100, Math.round(pct)), message });
 
@@ -157,10 +154,10 @@ const api = {
     });
 
     try {
-      // --- Audio first (fast); mp4-muxer interleaves per-track internally.
+      // --- Audio first (already encoded); mp4-muxer interleaves per-track.
       if (audio) {
-        progress(3, 'encoding audio');
-        await encodeAudio(muxer as Muxer<FileSystemWritableFileStreamTarget>, audio);
+        progress(3, 'muxing audio');
+        muxEncodedAudio(muxer as Muxer<FileSystemWritableFileStreamTarget>, audio);
       }
 
       // --- Video frames.

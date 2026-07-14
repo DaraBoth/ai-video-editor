@@ -1,16 +1,7 @@
-import { newId } from '@ave/core-timeline';
-import {
-  createExportWorker,
-  type ExportResult,
-  type ExportWorkerApi,
-  type ExportWorkerEvents,
-} from '@ave/media-engine';
 import { readFileBlob } from '@ave/storage';
-import { transfer, wrap, type RpcEndpoint } from '@ave/workers-rpc';
 import { useState } from 'react';
 import { useProject } from '../../stores/project';
-import { useTransport } from '../../stores/transport';
-import { renderTimelineAudio } from './renderTimelineAudio';
+import { runExport, type RunExportResult } from './runExport';
 
 interface BitratePreset {
   key: string;
@@ -19,11 +10,7 @@ interface BitratePreset {
 }
 
 const BITRATE_PRESETS: BitratePreset[] = [
-  {
-    key: 'social-hq',
-    label: 'Social HQ — 10 Mbps (TikTok/Reels/Shorts/YouTube)',
-    bitrate: 10_000_000,
-  },
+  { key: 'social-hq', label: 'Social HQ — 10 Mbps (TikTok/Reels/Shorts/YouTube)', bitrate: 10_000_000 },
   { key: 'standard', label: 'Standard — 6 Mbps (smaller file)', bitrate: 6_000_000 },
   { key: 'max', label: 'Maximum — 16 Mbps (archival)', bitrate: 16_000_000 },
 ];
@@ -33,7 +20,7 @@ interface ExportUiState {
   pct: number;
   message: string;
   error: string | null;
-  result: (ExportResult & { url: string; downloadName: string }) | null;
+  result: (RunExportResult & { url: string }) | null;
 }
 
 const idle: ExportUiState = { running: false, pct: 0, message: '', error: null, result: null };
@@ -47,52 +34,23 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
 
   const start = async () => {
     setState({ ...idle, running: true, message: 'preparing' });
-    useTransport.getState().pause();
-
-    const worker = createExportWorker();
-    const remote = wrap<ExportWorkerApi, ExportWorkerEvents>(worker as unknown as RpcEndpoint);
-    const jobId = newId('job');
-    remote.$on('progress', (p) => {
-      if (p.jobId === jobId) {
-        setState((s) => ({ ...s, pct: p.pct, message: p.message }));
-      }
-    });
-
     try {
-      setState((s) => ({ ...s, message: 'mixing audio' }));
-      const audio = await renderTimelineAudio(project);
-
       const preset = BITRATE_PRESETS.find((p) => p.key === presetKey) ?? BITRATE_PRESETS[0]!;
-      const safeName = `${project.name.replaceAll(/[^\w\- ]/g, '').trim() || 'export'}-${Date.now()}`;
-
-      const request = {
-        project,
-        jobId,
-        fileName: safeName,
+      const result = await runExport({
         videoBitrate: preset.bitrate,
-        audio,
-      };
-      const result = await remote.exportVideo(
-        audio ? transfer(request, [audio.left.buffer, audio.right.buffer]) : request,
-      );
-
+        onProgress: (pct, message) => setState((s) => ({ ...s, pct, message })),
+      });
       const blob = await readFileBlob(result.path);
       if (!blob) throw new Error('export finished but the output file is missing');
-      const url = URL.createObjectURL(blob);
       setState({
         running: false,
         pct: 100,
         message: 'done',
         error: null,
-        result: { ...result, url, downloadName: `${safeName}.mp4` },
+        result: { ...result, url: URL.createObjectURL(blob) },
       });
     } catch (err) {
-      setState({
-        ...idle,
-        error: err instanceof Error ? err.message : String(err),
-      });
-    } finally {
-      remote.$close();
+      setState({ ...idle, error: err instanceof Error ? err.message : String(err) });
     }
   };
 
@@ -150,11 +108,7 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
               ✅ {(state.result.byteSize / 1024 / 1024).toFixed(1)} MB ·{' '}
               {state.result.durationS.toFixed(1)}s
             </p>
-            <a
-              className="btn btn-primary"
-              href={state.result.url}
-              download={state.result.downloadName}
-            >
+            <a className="btn btn-primary" href={state.result.url} download={state.result.downloadName}>
               ⬇ Save {state.result.downloadName}
             </a>
           </div>
@@ -162,11 +116,7 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
 
         {!state.result && (
           <div className="modal-footer">
-            <button
-              className="btn btn-primary"
-              disabled={state.running}
-              onClick={() => void start()}
-            >
+            <button className="btn btn-primary" disabled={state.running} onClick={() => void start()}>
               {state.running ? 'Exporting…' : 'Start export'}
             </button>
           </div>

@@ -2,6 +2,7 @@ import { useSystem } from '../../stores/system';
 import { useUi } from '../../stores/ui';
 import { CapabilityPanel } from './CapabilityPanel';
 import { ProjectsCard } from './ProjectsCard';
+import { StorageCard } from './StorageCard';
 
 export function LauncherPage() {
   const bootPhase = useSystem((s) => s.bootPhase);
@@ -35,6 +36,7 @@ export function LauncherPage() {
         </section>
       )}
 
+      <StorageCard />
       <ProjectsCard />
       <CapabilityPanel />
     </div>

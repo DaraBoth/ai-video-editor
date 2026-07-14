@@ -167,6 +167,116 @@ async function runRole(
   }
 }
 
+// ---------------------------------------------------------------------------
+// Video Editor Agent decisions (assembly order + highlight selection)
+// ---------------------------------------------------------------------------
+
+export interface ClipDigest {
+  assetId: string;
+  fileName: string;
+  durationS: number;
+  /** First ~20 words of the transcript (or '' when silent footage). */
+  opening: string;
+}
+
+export interface AssemblyPlan {
+  /** assetIds in narrative order. */
+  order: string[];
+  rationale: string;
+}
+
+/** Decide the narrative order for a folder of clips. */
+export async function planAssembly(
+  client: OpenRouterClient,
+  model: string,
+  clips: ClipDigest[],
+): Promise<AssemblyPlan> {
+  const result = await client.chatJson<{ order: string[]; rationale: string }>({
+    model,
+    maxTokens: 1200,
+    messages: [
+      {
+        role: 'system',
+        content: `You are a video editor assembling raw clips into one coherent video. Given clip digests (id, filename, duration, opening words), return "order": ALL the assetIds exactly once, sequenced for the best narrative flow (hook first, related topics grouped, natural ending last). Filenames often encode recording order — deviate only when the content clearly suggests a better structure. Also return a one-sentence rationale.`,
+      },
+      { role: 'user', content: JSON.stringify(clips) },
+    ],
+    jsonSchema: {
+      name: 'assembly_plan',
+      schema: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['order', 'rationale'],
+        properties: {
+          order: { type: 'array', items: { type: 'string' } },
+          rationale: { type: 'string' },
+        },
+      },
+    },
+  });
+
+  // Repair pass: the order must be a permutation of the inputs.
+  const wanted = new Set(clips.map((c) => c.assetId));
+  const order = result.order.filter((id) => wanted.delete(id));
+  order.push(...wanted); // anything the model forgot goes at the end
+  return { order, rationale: result.rationale };
+}
+
+export interface HighlightRequest {
+  targetS: number;
+  /** Timeline-time transcript lines: "[12.3–15.8] text". */
+  lines: string[];
+  instruction?: string;
+}
+
+export interface HighlightPlan {
+  keep: Array<{ startS: number; endS: number; reason: string }>;
+  rationale: string;
+}
+
+/** Pick the best timeline windows for a short cut (TikTok/Reels/Shorts). */
+export async function pickHighlights(
+  client: OpenRouterClient,
+  model: string,
+  request: HighlightRequest,
+): Promise<HighlightPlan> {
+  return client.chatJson<HighlightPlan>({
+    model,
+    maxTokens: 1200,
+    messages: [
+      {
+        role: 'system',
+        content: `You are a short-form video editor. From the timestamped transcript, choose the windows to KEEP for a ~${request.targetS}s cut (total kept time within ±20% of the target). Prioritize a strong hook for the first window, complete sentences (never cut mid-sentence — use the line boundaries), and a satisfying ending. 1-5 windows, chronological order, timestamps in seconds copied from the line markers.${request.instruction ? ` Additional instruction: ${request.instruction}` : ''}`,
+      },
+      { role: 'user', content: request.lines.join('\n') },
+    ],
+    jsonSchema: {
+      name: 'highlight_plan',
+      schema: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['keep', 'rationale'],
+        properties: {
+          keep: {
+            type: 'array',
+            items: {
+              type: 'object',
+              additionalProperties: false,
+              required: ['startS', 'endS', 'reason'],
+              properties: {
+                startS: { type: 'number' },
+                endS: { type: 'number' },
+                reason: { type: 'string' },
+              },
+            },
+          },
+          rationale: { type: 'string' },
+        },
+      },
+    },
+  });
+}
+
 export async function runGuild(
   client: OpenRouterClient,
   pack: ContextPack,

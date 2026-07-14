@@ -4,7 +4,7 @@
  * Raw bytes go File → OPFS in 16 MB chunks; memory stays constant for any size.
  */
 import { AssetSchema, type Asset } from '@ave/core-timeline';
-import { OpfsSyncWriter, getDirHandle, opfsPaths, writeJson } from '@ave/storage';
+import { createStorageWriter, getDirHandle, opfsPaths, readFileBlob, writeJson } from '@ave/storage';
 import { probeMp4, type Mp4ProbeResult } from '../demux/mp4Demuxer';
 import { detectAssetKind, sanitizedExtension } from '../demux/videoMeta';
 import { extractThumbnails } from './thumbnails';
@@ -51,18 +51,29 @@ async function streamCopy(
   destPath: string,
   onProgress: (pct: number) => void,
 ): Promise<void> {
-  const writer = await OpfsSyncWriter.open(destPath);
+  const writer = await createStorageWriter(destPath);
   try {
     let offset = 0;
     while (offset < file.size) {
       const end = Math.min(offset + COPY_CHUNK_BYTES, file.size);
       const chunk = await file.slice(offset, end).arrayBuffer();
-      writer.write(chunk);
+      await writer.write(chunk);
       offset = end;
       onProgress(Math.round((offset / file.size) * 100));
     }
-  } finally {
-    writer.close();
+    await writer.close();
+  } catch (err) {
+    // Never leave a truncated copy behind — a partial video corrupts playback.
+    await writer.abort().catch(() => undefined);
+    throw err;
+  }
+
+  // Belt-and-braces: verify the copy is byte-complete (disk-full detection).
+  const copied = await readFileBlob(destPath);
+  if (!copied || copied.size !== file.size) {
+    throw new Error(
+      `copy verification failed: wrote ${copied?.size ?? 0} of ${file.size} bytes — storage is likely full`,
+    );
   }
 }
 
@@ -146,9 +157,9 @@ export async function runImport(
     );
     for (const thumb of thumbs) {
       const path = opfsPaths.thumb(projectId, assetId, thumb.second);
-      const writer = await OpfsSyncWriter.open(path);
-      writer.write(await thumb.blob.arrayBuffer());
-      writer.close();
+      const writer = await createStorageWriter(path);
+      await writer.write(await thumb.blob.arrayBuffer());
+      await writer.close();
       posterPath ??= path;
     }
   }

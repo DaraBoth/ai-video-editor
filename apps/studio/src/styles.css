@@ -772,6 +772,54 @@ p {
   color: var(--ave-warn);
 }
 
+/* Agent card ----------------------------------------------------------------- */
+
+.agent-card {
+  background: color-mix(in srgb, var(--ave-accent) 7%, var(--ave-surface));
+  border: 1px solid var(--ave-accent-strong);
+  border-radius: var(--ave-radius);
+  padding: 12px;
+}
+
+.agent-blurb {
+  font-size: 12px;
+}
+
+.agent-status {
+  border-top: 1px solid var(--ave-border);
+  margin-top: 10px;
+  padding-top: 8px;
+}
+
+.agent-step {
+  align-items: center;
+  display: flex;
+  font-size: 12.5px;
+  font-weight: 600;
+  gap: 8px;
+}
+
+.agent-spinner {
+  animation: agent-spin 900ms linear infinite;
+  border: 2px solid var(--ave-accent);
+  border-radius: 50%;
+  border-top-color: transparent;
+  display: inline-block;
+  height: 12px;
+  width: 12px;
+}
+
+@keyframes agent-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.agent-log p {
+  font-size: 11px;
+  margin: 3px 0;
+}
+
 /* Chat --------------------------------------------------------------------- */
 
 .chat-section {

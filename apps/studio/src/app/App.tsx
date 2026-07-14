@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { EditorShell } from '../features/editor/EditorShell';
 import { LauncherPage } from '../features/launcher/LauncherPage';
 import { SettingsDialog } from '../features/settings/SettingsDialog';
+import { initAgentBridge } from '../platform/agentBridge';
 import { initJobEvents } from '../stores/jobs';
 import { useSystem } from '../stores/system';
 import { useUi } from '../stores/ui';
@@ -13,6 +14,7 @@ export function App() {
   useEffect(() => {
     void boot();
     initJobEvents();
+    initAgentBridge();
   }, [boot]);
 
   return (

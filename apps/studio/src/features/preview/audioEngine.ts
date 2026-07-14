@@ -48,6 +48,16 @@ export class AudioEngine {
         }
       })();
       this.buffers.set(assetId, cached);
+      // LRU cap: dozens of decoded clips would hold GBs of PCM.
+      while (this.buffers.size > 12) {
+        const oldest = this.buffers.keys().next().value;
+        if (oldest === undefined) break;
+        this.buffers.delete(oldest);
+      }
+    } else {
+      // Refresh LRU position.
+      this.buffers.delete(assetId);
+      this.buffers.set(assetId, cached);
     }
     return cached;
   }

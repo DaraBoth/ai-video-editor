@@ -1,15 +1,18 @@
 /**
- * OPFS access helpers.
+ * Storage access helpers — all paths resolve against the active storage root
+ * (OPFS by default, or a user-picked local folder; see root.ts).
  *
- * Two lanes (ARCHITECTURE.md §2):
- *  - Async API (`readJson`/`writeJson`/`readFileBlob`) — works on main thread
- *    AND workers; `createWritable` gives atomic replace-on-close semantics,
- *    which is what project.json snapshots need.
- *  - Sync lane (`OpfsSyncWriter`, `appendLines`) — WORKER-ONLY
- *    (createSyncAccessHandle); used for streamed multi-GB imports and ops.log
- *    appends where throughput/durability matter.
+ * Two write lanes (ARCHITECTURE.md §2):
+ *  - Async API (`readJson`/`writeJson`/`readFileBlob`) — main thread + workers;
+ *    `createWritable` gives atomic replace-on-close semantics for snapshots.
+ *  - `createStorageWriter` — streamed sequential writes. Uses OPFS sync access
+ *    handles when available (worker + OPFS root), otherwise a writable stream
+ *    (works on local folders and on the main thread). Partial writes are
+ *    retried; zero progress (disk full) throws instead of silently corrupting
+ *    the file — a full disk must fail the import, not poison the copy.
  */
 import { splitPath } from './paths';
+import { getStorageRoot } from './root';
 
 interface SyncAccessHandle {
   write(buffer: ArrayBuffer | ArrayBufferView, options?: { at?: number }): number;
@@ -21,18 +24,14 @@ interface SyncAccessHandle {
 }
 
 interface FileHandleWithSync extends FileSystemFileHandle {
-  createSyncAccessHandle(): Promise<SyncAccessHandle>;
-}
-
-export async function getOpfsRoot(): Promise<FileSystemDirectoryHandle> {
-  return navigator.storage.getDirectory();
+  createSyncAccessHandle?: () => Promise<SyncAccessHandle>;
 }
 
 export async function getDirHandle(
   path: string,
   options: { create?: boolean } = {},
 ): Promise<FileSystemDirectoryHandle> {
-  let dir = await getOpfsRoot();
+  let dir = await getStorageRoot();
   for (const segment of splitPath(path)) {
     dir = await dir.getDirectoryHandle(segment, { create: options.create ?? false });
   }
@@ -45,7 +44,7 @@ export async function getFileHandle(
 ): Promise<FileSystemFileHandle> {
   const segments = splitPath(path);
   const name = segments.pop();
-  if (!name) throw new Error(`invalid OPFS file path: ${path}`);
+  if (!name) throw new Error(`invalid storage file path: ${path}`);
   const dir = await getDirHandle(segments.join('/'), options);
   return dir.getFileHandle(name, { create: options.create ?? false });
 }
@@ -92,54 +91,129 @@ export async function deleteEntry(
 ): Promise<void> {
   const segments = splitPath(path);
   const name = segments.pop();
-  if (!name) throw new Error(`invalid OPFS path: ${path}`);
+  if (!name) throw new Error(`invalid storage path: ${path}`);
   const dir = await getDirHandle(segments.join('/'));
   await dir.removeEntry(name, { recursive: options.recursive ?? false });
 }
 
-/**
- * WORKER-ONLY streaming writer over a sync access handle — constant memory
- * regardless of source size, ~disk-speed throughput (§2.2).
- */
-export class OpfsSyncWriter {
-  private constructor(
-    private readonly handle: SyncAccessHandle,
-    private offset: number,
-  ) {}
+/** Writable chunk — plain ArrayBuffer or a view over one (not SharedArrayBuffer). */
+export type WritableChunk = ArrayBuffer | Uint8Array<ArrayBuffer>;
 
-  static async open(path: string, options: { append?: boolean } = {}): Promise<OpfsSyncWriter> {
-    const fileHandle = (await getFileHandle(path, { create: true })) as FileHandleWithSync;
-    if (typeof fileHandle.createSyncAccessHandle !== 'function') {
-      throw new Error('createSyncAccessHandle unavailable — OpfsSyncWriter is worker-only');
-    }
-    const sync = await fileHandle.createSyncAccessHandle();
-    if (options.append) return new OpfsSyncWriter(sync, sync.getSize());
-    sync.truncate(0);
-    return new OpfsSyncWriter(sync, 0);
+export interface StorageWriter {
+  write(chunk: WritableChunk): Promise<void>;
+  readonly bytesWritten: number;
+  close(): Promise<void>;
+  /** Close and delete the partial file (error path). */
+  abort(): Promise<void>;
+}
+
+class SyncBackedWriter implements StorageWriter {
+  private offset: number;
+
+  constructor(
+    private readonly handle: SyncAccessHandle,
+    private readonly path: string,
+    startOffset: number,
+  ) {
+    this.offset = startOffset;
   }
 
-  write(chunk: ArrayBuffer | Uint8Array): void {
-    const written = this.handle.write(chunk, { at: this.offset });
-    this.offset += written;
+  write(chunk: WritableChunk): Promise<void> {
+    let view = chunk instanceof Uint8Array ? chunk : new Uint8Array(chunk);
+    // Sync handles may write fewer bytes than requested (e.g. disk full):
+    // retry the remainder, and fail loudly on zero progress.
+    while (view.byteLength > 0) {
+      const written = this.handle.write(view, { at: this.offset });
+      if (written === 0) {
+        throw new Error(`storage write stalled at ${this.offset} bytes (disk full?): ${this.path}`);
+      }
+      this.offset += written;
+      view = view.subarray(written);
+    }
+    return Promise.resolve();
   }
 
   get bytesWritten(): number {
     return this.offset;
   }
 
-  close(): void {
+  close(): Promise<void> {
     this.handle.flush();
     this.handle.close();
+    return Promise.resolve();
+  }
+
+  async abort(): Promise<void> {
+    this.handle.close();
+    await deleteEntry(this.path).catch(() => undefined);
   }
 }
 
-/** WORKER-ONLY durable append (ops.log): fsync'd before returning (§2.3). */
+class StreamBackedWriter implements StorageWriter {
+  private offset: number;
+
+  constructor(
+    private readonly writable: FileSystemWritableFileStream,
+    startOffset: number,
+  ) {
+    this.offset = startOffset;
+  }
+
+  async write(chunk: WritableChunk): Promise<void> {
+    await this.writable.write({ type: 'write', position: this.offset, data: chunk });
+    this.offset += chunk.byteLength;
+  }
+
+  get bytesWritten(): number {
+    return this.offset;
+  }
+
+  async close(): Promise<void> {
+    await this.writable.close();
+  }
+
+  async abort(): Promise<void> {
+    await this.writable.abort().catch(() => undefined);
+  }
+}
+
+/**
+ * Streamed sequential writer. OPFS sync lane when available (fastest),
+ * writable-stream lane otherwise (local folders, main thread).
+ */
+export async function createStorageWriter(
+  path: string,
+  options: { append?: boolean } = {},
+): Promise<StorageWriter> {
+  const fileHandle = (await getFileHandle(path, { create: true })) as FileHandleWithSync;
+
+  if (typeof fileHandle.createSyncAccessHandle === 'function') {
+    try {
+      const sync = await fileHandle.createSyncAccessHandle();
+      if (options.append) return new SyncBackedWriter(sync, path, sync.getSize());
+      sync.truncate(0);
+      return new SyncBackedWriter(sync, path, 0);
+    } catch {
+      // Non-OPFS root or handle contention — fall through to the stream lane.
+    }
+  }
+
+  const existingSize = options.append ? (await fileHandle.getFile()).size : 0;
+  const writable = await fileHandle.createWritable({
+    keepExistingData: options.append ?? false,
+  });
+  return new StreamBackedWriter(writable, existingSize);
+}
+
+/** Durable append (ops.log): flushed/closed before returning (§2.3). */
 export async function appendLines(path: string, lines: string[]): Promise<void> {
-  const writer = await OpfsSyncWriter.open(path, { append: true });
+  const writer = await createStorageWriter(path, { append: true });
   try {
     const encoder = new TextEncoder();
-    for (const line of lines) writer.write(encoder.encode(`${line}\n`));
-  } finally {
-    writer.close();
+    for (const line of lines) await writer.write(encoder.encode(`${line}\n`));
+    await writer.close();
+  } catch (err) {
+    await writer.abort().catch(() => undefined);
+    throw err;
   }
 }
