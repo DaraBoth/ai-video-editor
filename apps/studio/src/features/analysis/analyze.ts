@@ -8,6 +8,7 @@ import type { SilenceRange, TranscriptResult } from '@ave/ml';
 import { opfsPaths, readJson, writeJson } from '@ave/storage';
 import { transfer } from '@ave/workers-rpc';
 import { getWorkerFleet } from '../../platform/workers';
+import { useAgent } from '../../stores/agent';
 import { useProject } from '../../stores/project';
 import { useSettings } from '../../stores/settings';
 import { extractPcm16kMono, PCM_SAMPLE_RATE } from './pcm';
@@ -66,6 +67,8 @@ export async function analyzeAsset(
     await setStatus(asset.id, 'transcript', 'done');
   } catch (err) {
     console.error('[analysis] transcription failed', err);
+    const message = err instanceof Error ? err.message : String(err);
+    useAgent.getState().note(`⚠ transcribe ${asset.fileName}: ${message}`);
     await setStatus(asset.id, 'transcript', 'failed');
   }
 

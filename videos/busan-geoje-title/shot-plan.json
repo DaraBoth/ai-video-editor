@@ -1,0 +1,60 @@
+{
+  "category": "kinetic-type",
+  "duration_s": 4,
+  "fps": 30,
+  "canvas": { "w": 1080, "h": 1920, "aspect": "9:16" },
+  "style": "Modern TikTok/Reels travel-vlog opener. High energy, bold condensed sans (system Impact/Arial Narrow stack — no webfont, offline-safe), quick staggered slam reveals, one scale hit on the arrow, subtle grain + vignette over a deep navy-to-teal sea gradient with a warm coral/amber autumn accent. Dark background so white type pops; full lockup held dead-stable for the final ~0.8s so the cut into phone footage lands clean.",
+  "palette": ["#081826", "#0C2B3E", "#2DD4BF", "#FF6B4A", "#FFB35C", "#F5F9FA"],
+  "font": "system condensed stack: Impact, 'Arial Narrow', 'Segoe UI', sans-serif (locally available; no network font)",
+  "beats": [0.1, 0.45, 0.8, 1.35, 1.75, 2.3],
+  "export": "mp4",
+  "asset_needs": [],
+  "block": null,
+  "customize": {
+    "note": "hand-authored per kinetic-type module — no caption-* registry block fits a stacked 3-line title lockup with badge + subtitle; single full-duration clip, one paused GSAP timeline"
+  },
+  "content": {
+    "scenes": [
+      {
+        "id": "hook",
+        "start": 0,
+        "end": 0.9,
+        "text": "BUSAN →",
+        "emphasis_words": ["→"],
+        "emotion": "energetic, kinetic hook",
+        "motion": "bg glow settles; 'BUSAN' slam (slide_bottom, power4.out) at 0.1; arrow scale_punch (back.out) at 0.45 with speed-line bar_wipes behind it",
+        "beats": [0.1, 0.45]
+      },
+      {
+        "id": "build",
+        "start": 0.9,
+        "end": 1.5,
+        "text": "GEOJE",
+        "emphasis_words": ["GEOJE"],
+        "emotion": "momentum, route completes",
+        "motion": "'GEOJE' slams from the top (slide_top, power4.out, mirroring BUSAN) at ~0.8-0.9; subtitle word_reveal begins at 1.35",
+        "beats": [1.35]
+      },
+      {
+        "id": "punch",
+        "start": 1.5,
+        "end": 2.7,
+        "text": "island trip with the team / PART 1",
+        "emphasis_words": ["PART 1"],
+        "emotion": "peak energy",
+        "motion": "underline_sweep under subtitle at 1.55; 'PART 1' badge scale_punch (back.out(2.2)) with slight tilt at 1.75; arrow scale_pulse emphasis hit on the 2.3 beat",
+        "beats": [1.75, 2.3]
+      },
+      {
+        "id": "resolve",
+        "start": 2.7,
+        "end": 4.0,
+        "text": "BUSAN → GEOJE — island trip with the team — PART 1 (full lockup)",
+        "emphasis_words": [],
+        "emotion": "stable, confident hold",
+        "motion": "no new motion after ~2.66; full lockup held perfectly still 3.2→4.0 for a clean cut into footage",
+        "beats": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,240 @@
+<template>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700&family=Space+Grotesk:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+#root {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+}
+
+.bg-fill {
+  position: absolute;
+  inset: 0;
+  background: #05060E;
+}
+
+.teal-glow {
+  position: absolute;
+  width: 900px;
+  height: 700px;
+  top: 190px;
+  left: 510px;
+  background: radial-gradient(ellipse at center, rgba(127,240,200,0.12) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.scene-root {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  transform-origin: center center;
+}
+
+.network-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1920px;
+  height: 1080px;
+  z-index: 3;
+  overflow: visible;
+}
+
+/* Nodes */
+.node-center {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #7EF0C8;
+  box-shadow: 0 0 20px rgba(126,240,200,0.8), 0 0 40px rgba(126,240,200,0.3);
+  left: 936px; /* 960 - 24 */
+  top: 516px;  /* 540 - 24 */
+  z-index: 8;
+  opacity: 0;
+  transform: scale(0);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.node-center-label {
+  font-family: 'Unbounded', sans-serif;
+  font-weight: 700;
+  font-size: 9px;
+  color: #05060E;
+  letter-spacing: 1px;
+  text-align: center;
+  line-height: 1;
+}
+
+.node {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(127,240,200,0.9);
+  box-shadow: 0 0 12px rgba(126,240,200,0.6);
+  z-index: 8;
+  opacity: 0;
+  transform: scale(0);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Outer nodes at 220px radius from 960,540 */
+#n1 { left: 948px; top: 308px; }   /* WRITE:   960-12, 320-12 */
+#n2 { left: 1138px; top: 418px; }  /* BUILD:   1150-12, 430-12 */
+#n3 { left: 1138px; top: 638px; }  /* PUBLISH: 1150-12, 650-12 */
+#n4 { left: 948px; top: 748px; }   /* REVIEW:  960-12, 760-12 */
+#n5 { left: 758px; top: 638px; }   /* DEPLOY:  770-12, 650-12 */
+#n6 { left: 758px; top: 418px; }   /* TEST:    770-12, 430-12 */
+
+.node-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  font-weight: 400;
+  color: #7EF0C8;
+  position: absolute;
+  white-space: nowrap;
+  z-index: 9;
+  opacity: 0;
+}
+
+/* Position labels outside the nodes */
+#lbl-n1 { top: 295px; left: 940px; transform: translateX(-50%); text-align: center; font-size: 9px; }
+#lbl-n2 { top: 412px; left: 1175px; }
+#lbl-n3 { top: 660px; left: 1175px; }
+#lbl-n4 { top: 786px; left: 940px; transform: translateX(-50%); text-align: center; font-size: 9px; }
+#lbl-n5 { top: 660px; left: 690px; }
+#lbl-n6 { top: 412px; left: 695px; }
+
+.tagline {
+  position: absolute;
+  bottom: 100px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: 'Unbounded', sans-serif;
+  font-weight: 700;
+  font-size: 36px;
+  color: #7EF0C8;
+  white-space: nowrap;
+  opacity: 0;
+  z-index: 10;
+}
+</style>
+
+<div data-hf-id="hf-kyrn" data-composition-id="beat-4-nexus" data-width="1920" data-height="1080" data-duration="7" id="root">
+
+  <div data-hf-id="hf-xhfx" class="bg-fill"></div>
+  <div data-hf-id="hf-06ge" class="teal-glow" id="teal-glow"></div>
+
+  <!-- Network SVG lines (drawn between nodes) -->
+  <svg data-hf-id="hf-wjjp" class="network-svg" id="network-svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+    <!-- Center to outer -->
+    <line data-hf-id="hf-sxr9" id="l-c1" x1="960" y1="540" x2="960" y2="320" stroke="rgba(127,240,200,0.25)" stroke-width="1" stroke-dasharray="220" stroke-dashoffset="220" />
+    <line data-hf-id="hf-wjf0" id="l-c2" x1="960" y1="540" x2="1150" y2="430" stroke="rgba(127,240,200,0.25)" stroke-width="1" stroke-dasharray="220" stroke-dashoffset="220" />
+    <line data-hf-id="hf-9a67" id="l-c3" x1="960" y1="540" x2="1150" y2="650" stroke="rgba(127,240,200,0.25)" stroke-width="1" stroke-dasharray="220" stroke-dashoffset="220" />
+    <line data-hf-id="hf-r5zc" id="l-c4" x1="960" y1="540" x2="960" y2="760" stroke="rgba(127,240,200,0.25)" stroke-width="1" stroke-dasharray="220" stroke-dashoffset="220" />
+    <line data-hf-id="hf-ayz0" id="l-c5" x1="960" y1="540" x2="770" y2="650" stroke="rgba(127,240,200,0.25)" stroke-width="1" stroke-dasharray="220" stroke-dashoffset="220" />
+    <line data-hf-id="hf-hu3n" id="l-c6" x1="960" y1="540" x2="770" y2="430" stroke="rgba(127,240,200,0.25)" stroke-width="1" stroke-dasharray="220" stroke-dashoffset="220" />
+    <!-- Outer ring connections -->
+    <line data-hf-id="hf-hx3r" id="l-12" x1="960" y1="320" x2="1150" y2="430" stroke="rgba(127,240,200,0.15)" stroke-width="1" stroke-dasharray="240" stroke-dashoffset="240" />
+    <line data-hf-id="hf-69kz" id="l-23" x1="1150" y1="430" x2="1150" y2="650" stroke="rgba(127,240,200,0.15)" stroke-width="1" stroke-dasharray="220" stroke-dashoffset="220" />
+    <line data-hf-id="hf-rfrj" id="l-34" x1="1150" y1="650" x2="960" y2="760" stroke="rgba(127,240,200,0.15)" stroke-width="1" stroke-dasharray="240" stroke-dashoffset="240" />
+    <line data-hf-id="hf-mwsq" id="l-45" x1="960" y1="760" x2="770" y2="650" stroke="rgba(127,240,200,0.15)" stroke-width="1" stroke-dasharray="240" stroke-dashoffset="240" />
+    <line data-hf-id="hf-xh8l" id="l-56" x1="770" y1="650" x2="770" y2="430" stroke="rgba(127,240,200,0.15)" stroke-width="1" stroke-dasharray="220" stroke-dashoffset="220" />
+    <line data-hf-id="hf-mc2m" id="l-61" x1="770" y1="430" x2="960" y2="320" stroke="rgba(127,240,200,0.15)" stroke-width="1" stroke-dasharray="240" stroke-dashoffset="240" />
+  </svg>
+
+  <!-- Scene root (camera control) -->
+  <div data-hf-id="hf-bq95" class="scene-root" id="scene-root-4">
+
+    <!-- Center node -->
+    <div data-hf-id="hf-dgf5" class="node-center" id="nc">
+      <div data-hf-id="hf-rpea" class="node-center-label">NEXUS</div>
+    </div>
+
+    <!-- Outer nodes -->
+    <div data-hf-id="hf-7v2x" class="node" id="n1"></div>
+    <div data-hf-id="hf-bt6y" class="node" id="n2"></div>
+    <div data-hf-id="hf-hywr" class="node" id="n3"></div>
+    <div data-hf-id="hf-uhf8" class="node" id="n4"></div>
+    <div data-hf-id="hf-v931" class="node" id="n5"></div>
+    <div data-hf-id="hf-z772" class="node" id="n6"></div>
+
+    <!-- Node labels -->
+    <div data-hf-id="hf-4iwq" class="node-label" id="lbl-n1">WRITE</div>
+    <div data-hf-id="hf-ig30" class="node-label" id="lbl-n2">BUILD</div>
+    <div data-hf-id="hf-s80o" class="node-label" id="lbl-n3">PUBLISH</div>
+    <div data-hf-id="hf-9fay" class="node-label" id="lbl-n4">REVIEW</div>
+    <div data-hf-id="hf-62vs" class="node-label" id="lbl-n5">DEPLOY</div>
+    <div data-hf-id="hf-iquk" class="node-label" id="lbl-n6">TEST</div>
+
+    <!-- Tagline -->
+    <div data-hf-id="hf-euuf" class="tagline" id="tagline">Building digital teammates.</div>
+
+  </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script>
+(function() {
+  window.__timelines = window.__timelines || {};
+  const tl = gsap.timeline({ paused: true });
+
+  // Camera opens: scene starts at scale 1.1, pulls back to 1.0
+  gsap.set('#scene-root-4', { scale: 1.1, transformOrigin: 'center center' });
+  tl.to('#scene-root-4', { scale: 1.0, duration: 1.5, ease: 'power2.inOut' }, 0.0);
+
+  // Center node bursts in
+  tl.to('#nc', { opacity: 1, scale: 1, duration: 0.4, ease: 'expo.out' }, 0.1);
+
+  // Outer nodes burst in staggered + labels
+  const outerNodes = ['n1','n2','n3','n4','n5','n6'];
+  const outerLabels = ['lbl-n1','lbl-n2','lbl-n3','lbl-n4','lbl-n5','lbl-n6'];
+  outerNodes.forEach(function(id, i) {
+    tl.to('#' + id, { opacity: 1, scale: 1, duration: 0.4, ease: 'expo.out' }, 0.1 + i * 0.12);
+    tl.to('#' + outerLabels[i], { opacity: 1, duration: 0.3, ease: 'power2.out' }, 0.1 + i * 0.12 + 0.1);
+  });
+
+  // Lines draw from center to outer (staggered)
+  const centerLines = ['l-c1','l-c2','l-c3','l-c4','l-c5','l-c6'];
+  centerLines.forEach(function(id, i) {
+    tl.to('#' + id, { strokeDashoffset: 0, duration: 0.4, ease: 'power2.inOut' }, 0.2 + i * 0.12);
+  });
+
+  // Outer ring lines draw
+  const ringLines = ['l-12','l-23','l-34','l-45','l-56','l-61'];
+  ringLines.forEach(function(id, i) {
+    tl.to('#' + id, { strokeDashoffset: 0, duration: 0.35, ease: 'power2.inOut' }, 0.9 + i * 0.08);
+  });
+
+  // All nodes pulse outward (wave from center)
+  tl.to('#nc', { scale: 1.2, duration: 0.4, ease: 'sine.inOut', yoyo: true, repeat: 1 }, 3.0);
+  outerNodes.forEach(function(id, i) {
+    tl.to('#' + id, { scale: 1.3, duration: 0.4, ease: 'sine.inOut', yoyo: true, repeat: 1 }, 3.0 + i * 0.1);
+  });
+
+  // Camera push + tagline slides in
+  tl.to('#scene-root-4', { scale: 1.06, duration: 0.6, ease: 'power3.out' }, 4.5);
+  tl.fromTo('#tagline',
+    { opacity: 0, x: 100 },
+    { opacity: 1, x: 0, duration: 0.6, ease: 'power3.out' },
+    4.5
+  );
+
+  // Teal glow breathes
+  tl.to('#teal-glow', { opacity: 0.18, duration: 0.75, ease: 'sine.inOut', yoyo: true, repeat: 1 }, 5.0);
+
+  window.__timelines['beat-4-nexus'] = tl;
+})();
+</script>
+</template>

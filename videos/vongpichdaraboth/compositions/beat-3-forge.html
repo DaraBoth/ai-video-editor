@@ -1,0 +1,203 @@
+<template>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700&family=Space+Grotesk:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+#root {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+}
+
+.bg-fill {
+  position: absolute;
+  inset: 0;
+  background: #05060E;
+}
+
+.violet-glow {
+  position: absolute;
+  width: 700px;
+  height: 700px;
+  top: -100px;
+  left: 610px;
+  background: radial-gradient(ellipse at center, rgba(168,155,255,0.20) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.scene-root {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  transform-origin: center center;
+}
+
+.code-block {
+  position: absolute;
+  top: 200px;
+  left: 120px;
+  width: 780px;
+  opacity: 0.35;
+  z-index: 4;
+}
+
+.code-line {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 400;
+  color: #3a3e55;
+  line-height: 1.8;
+  white-space: nowrap;
+  overflow: hidden;
+  width: 0;
+}
+
+.eyebrow {
+  position: absolute;
+  top: 210px;
+  left: 1060px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: #A89BFF;
+  opacity: 0;
+  z-index: 10;
+  white-space: nowrap;
+}
+
+.card {
+  position: absolute;
+  left: 1080px;
+  width: 520px;
+  height: 90px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(168,155,255,0.20);
+  border-radius: 16px;
+  padding: 20px 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  opacity: 0;
+  z-index: 10;
+  transform: translateY(-80px);
+  box-shadow: 0 0 0px rgba(168,155,255,0);
+}
+
+#card-1 { top: 280px; }
+#card-2 { top: 390px; }
+#card-3 { top: 500px; }
+
+.card-title {
+  font-family: 'Unbounded', sans-serif;
+  font-weight: 700;
+  font-size: 22px;
+  color: #ECEEF8;
+  line-height: 1;
+}
+
+.card-desc {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 400;
+  font-size: 14px;
+  color: #9AA0BF;
+}
+</style>
+
+<div data-hf-id="hf-j6mr" data-composition-id="beat-3-forge" data-width="1920" data-height="1080" data-duration="8" id="root">
+
+  <div data-hf-id="hf-xhfx" class="bg-fill"></div>
+  <div data-hf-id="hf-c83o" class="violet-glow" id="violet-glow"></div>
+
+  <!-- Code background -->
+  <div data-hf-id="hf-l7yz" class="code-block">
+    <div data-hf-id="hf-tvv9" class="code-line" id="code-line-1">const agents = await orchestrate({ model: 'gemini-2' });</div>
+    <div data-hf-id="hf-lhk9" class="code-line" id="code-line-2">const result = await agents.run(task, { parallel: true });</div>
+    <div data-hf-id="hf-umh4" class="code-line" id="code-line-3">await agents.publish(result, { channels: ['web', 'api'] });</div>
+    <div data-hf-id="hf-jivv" class="code-line" id="code-line-4">console.log('Teammates deployed ✓', result.summary);</div>
+  </div>
+
+  <!-- Scene root for dolly -->
+  <div data-hf-id="hf-0uri" class="scene-root" id="scene-root-3">
+
+    <!-- Eyebrow -->
+    <div data-hf-id="hf-n3jo" class="eyebrow" id="eyebrow-3">FORGE · PROJECTS</div>
+
+    <!-- Project cards -->
+    <div data-hf-id="hf-y468" class="card" id="card-1">
+      <div data-hf-id="hf-wtz3" class="card-title">DineOS</div>
+      <div data-hf-id="hf-gy7n" class="card-desc">Point-of-sale for Cambodian restaurants</div>
+    </div>
+    <div data-hf-id="hf-6s23" class="card" id="card-2">
+      <div data-hf-id="hf-vumz" class="card-title">TypeFlow AI</div>
+      <div data-hf-id="hf-ywsz" class="card-desc">AI-powered document automation</div>
+    </div>
+    <div data-hf-id="hf-2ty2" class="card" id="card-3">
+      <div data-hf-id="hf-z69l" class="card-title">Orbit</div>
+      <div data-hf-id="hf-ewm6" class="card-desc">Mission control for AI agent orchestration</div>
+    </div>
+
+  </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script>
+(function() {
+  window.__timelines = window.__timelines || {};
+
+  const tl = gsap.timeline({ paused: true });
+
+  // Code lines type in (width: 0 → auto approximated by character count)
+  const codeDurations = [0.9, 0.8, 0.8, 0.75];
+  const codeLines = ['code-line-1','code-line-2','code-line-3','code-line-4'];
+  codeLines.forEach(function(id, i) {
+    tl.to('#' + id, { width: '100%', duration: codeDurations[i], ease: 'steps(50)' }, 0.0 + i * 0.3);
+  });
+
+  // Card 1 drops
+  tl.to('#card-1', {
+    opacity: 1, y: 0, duration: 0.35, ease: 'power2.in'
+  }, 0.5);
+  tl.to('#card-1', { y: 4, duration: 0.25, ease: 'back.out(1.4)' }, 0.85);
+  tl.to('#card-1', { y: 0, duration: 0.15, ease: 'power2.out' }, 1.1);
+  tl.to('#card-1', { boxShadow: '0 0 40px rgba(168,155,255,0.35)', duration: 0.15 }, 0.85);
+  tl.to('#card-1', { boxShadow: '0 0 10px rgba(168,155,255,0.08)', duration: 0.8 }, 1.0);
+
+  // Card 2 drops
+  tl.to('#card-2', {
+    opacity: 1, y: 0, duration: 0.35, ease: 'power2.in'
+  }, 1.8);
+  tl.to('#card-2', { y: 4, duration: 0.25, ease: 'back.out(1.4)' }, 2.15);
+  tl.to('#card-2', { y: 0, duration: 0.15, ease: 'power2.out' }, 2.4);
+  tl.to('#card-2', { boxShadow: '0 0 40px rgba(168,155,255,0.35)', duration: 0.15 }, 2.15);
+  tl.to('#card-2', { boxShadow: '0 0 10px rgba(168,155,255,0.08)', duration: 0.8 }, 2.3);
+
+  // Card 3 drops + camera push
+  tl.to('#card-3', {
+    opacity: 1, y: 0, duration: 0.35, ease: 'power2.in'
+  }, 3.2);
+  tl.to('#card-3', { y: 4, duration: 0.25, ease: 'back.out(1.4)', overwrite: 'auto' }, 3.55);
+  tl.to('#card-3', { y: 0, duration: 0.15, ease: 'power2.out', overwrite: 'auto' }, 3.8);
+  tl.to('#card-3', { boxShadow: '0 0 40px rgba(168,155,255,0.35)', duration: 0.15 }, 3.55);
+  tl.to('#card-3', { boxShadow: '0 0 10px rgba(168,155,255,0.08)', duration: 0.8, overwrite: 'auto' }, 3.7);
+
+  // Camera dolly push at card 3 landing
+  tl.to('#scene-root-3', { scale: 1.05, duration: 0.5, ease: 'power3.out', transformOrigin: 'center center' }, 3.5);
+
+  // Eyebrow types in
+  tl.fromTo('#eyebrow-3', { opacity: 0 }, { opacity: 1, duration: 0.6, ease: 'power2.out' }, 4.0);
+
+  // Cards breathe
+  tl.to('#card-1', { opacity: 0.88, duration: 0.9, ease: 'sine.inOut', yoyo: true, repeat: 1 }, 5.0);
+  tl.to('#card-2', { opacity: 0.88, duration: 0.9, ease: 'sine.inOut', yoyo: true, repeat: 1 }, 5.3);
+  tl.to('#card-3', { opacity: 0.88, duration: 0.9, ease: 'sine.inOut', yoyo: true, repeat: 1 }, 5.6);
+
+  window.__timelines['beat-3-forge'] = tl;
+})();
+</script>
+</template>

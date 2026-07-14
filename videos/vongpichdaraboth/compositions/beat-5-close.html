@@ -1,0 +1,208 @@
+<template>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700&family=Space+Grotesk:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+#root {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+}
+
+.bg-fill {
+  position: absolute;
+  inset: 0;
+  background: #05060E;
+}
+
+.teal-glow {
+  position: absolute;
+  width: 900px;
+  height: 700px;
+  top: 190px;
+  left: 510px;
+  background: radial-gradient(ellipse at center, rgba(127,240,200,0.08) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.scene-root {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  transform-origin: center center;
+}
+
+.line-top {
+  position: absolute;
+  top: 440px;
+  left: 200px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 400;
+  font-size: 28px;
+  color: #9AA0BF;
+  opacity: 0;
+  line-height: 1.3;
+}
+
+.line-bottom {
+  position: absolute;
+  top: 490px;
+  left: 200px;
+  font-family: 'Unbounded', sans-serif;
+  font-weight: 700;
+  font-size: 56px;
+  color: #ECEEF8;
+  opacity: 0;
+  line-height: 1.1;
+  max-width: 1000px;
+}
+
+.cta-btn {
+  position: absolute;
+  top: 640px;
+  left: 200px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 18px 48px;
+  background: linear-gradient(135deg, #9DF5D8, #7EF0C8 55%, #4FD8AB);
+  border-radius: 60px;
+  opacity: 0;
+  transform: scale(0.6);
+  transform-origin: left center;
+  box-shadow: 0 0 40px rgba(127,240,200,0.4), 0 0 80px rgba(127,240,200,0.15);
+}
+
+.cta-label {
+  font-family: 'Unbounded', sans-serif;
+  font-weight: 700;
+  font-size: 12px;
+  color: #05060E;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+.cta-arrow {
+  font-size: 14px;
+  color: #05060E;
+}
+
+.wordmark {
+  position: absolute;
+  top: 40px;
+  left: 60px;
+  font-family: 'Unbounded', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  color: #ECEEF8;
+  letter-spacing: 4px;
+  opacity: 0;
+  z-index: 10;
+}
+
+.location {
+  position: absolute;
+  bottom: 40px;
+  right: 60px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 400;
+  font-size: 12px;
+  color: #666C8F;
+  letter-spacing: 1px;
+  opacity: 0;
+  z-index: 10;
+}
+
+/* Decorative orbit line */
+.orbit-line {
+  position: absolute;
+  bottom: 300px;
+  left: 200px;
+  width: 0;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(127,240,200,0.3) 0%, rgba(127,240,200,0.05) 100%);
+  z-index: 4;
+}
+</style>
+
+<div data-hf-id="hf-x9f9" data-composition-id="beat-5-close" data-width="1920" data-height="1080" data-duration="5" id="root">
+
+  <div data-hf-id="hf-xhfx" class="bg-fill"></div>
+  <div data-hf-id="hf-u78w" class="teal-glow" id="teal-glow-5"></div>
+
+  <div data-hf-id="hf-14ds" class="orbit-line" id="orbit-line-5"></div>
+
+  <div data-hf-id="hf-aylc" class="scene-root" id="scene-root-5">
+
+    <!-- Tagline lines -->
+    <div data-hf-id="hf-dnnb" class="line-top" id="line-top-5">Let us build something</div>
+    <div data-hf-id="hf-q7eh" class="line-bottom" id="line-bottom-5">that outlives the hype.</div>
+
+    <!-- CTA button -->
+    <div data-hf-id="hf-xf4u" class="cta-btn" id="cta-btn-5">
+      <span data-hf-id="hf-kqm4" class="cta-label">Contact</span>
+      <span data-hf-id="hf-qmk6" class="cta-arrow">↗</span>
+    </div>
+
+  </div>
+
+  <!-- Wordmark top-left -->
+  <div data-hf-id="hf-ex4l" class="wordmark" id="wordmark-5">DARABOTH</div>
+
+  <!-- Location bottom-right -->
+  <div data-hf-id="hf-2lez" class="location" id="location-5">Seoul, South Korea</div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script>
+(function() {
+  window.__timelines = window.__timelines || {};
+  const tl = gsap.timeline({ paused: true });
+
+  // Post-shader expansion: scene opens from 0.8 → 1.0
+  gsap.set('#scene-root-5', { scale: 0.8, transformOrigin: 'center center' });
+  tl.to('#scene-root-5', { scale: 1.0, duration: 0.8, ease: 'expo.out' }, 0.0);
+
+  // Decorative orbit line draws
+  tl.fromTo('#orbit-line-5', { width: 0 }, { width: 600, duration: 0.8, ease: 'expo.out' }, 0.2);
+
+  // Line 1 fades up
+  tl.fromTo('#line-top-5',
+    { opacity: 0, y: 20 },
+    { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' },
+    0.3
+  );
+
+  // Line 2 fades up (slight delay)
+  tl.fromTo('#line-bottom-5',
+    { opacity: 0, y: 20 },
+    { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' },
+    0.5
+  );
+
+  // CTA button grows in
+  tl.to('#cta-btn-5',
+    { opacity: 1, scale: 1.0, duration: 0.5, ease: 'back.out(2.0)', transformOrigin: 'left center' },
+    1.8
+  );
+
+  // Wordmark fades in
+  tl.to('#wordmark-5', { opacity: 1, duration: 0.4, ease: 'power2.out' }, 2.0);
+
+  // Location fades in
+  tl.to('#location-5', { opacity: 1, duration: 0.4, ease: 'power2.out' }, 2.5);
+
+  // Teal glow breathes
+  tl.to('#teal-glow-5',
+    { opacity: 0.13, duration: 0.6, ease: 'sine.inOut', yoyo: true, repeat: 1 },
+    3.0
+  );
+
+  window.__timelines['beat-5-close'] = tl;
+})();
+</script>
+</template>

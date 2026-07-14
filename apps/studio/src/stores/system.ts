@@ -89,6 +89,10 @@ export const useSystem = create<SystemState>()((set, get) => ({
   boot: async () => {
     if (get().bootPhase !== 'idle') return;
 
+    // Exempt this origin's storage from eviction under disk pressure —
+    // losing the IndexedDB folder handle silently reverts the app to OPFS.
+    void navigator.storage?.persist?.().catch(() => undefined);
+
     set({ bootPhase: 'detecting' });
     const report = await detectCapabilities();
     const blockers = hardBlockers(report);

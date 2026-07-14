@@ -48,7 +48,9 @@ export function getAsr(
     options: Record<string, unknown>,
   ) => Promise<AutomaticSpeechRecognitionPipeline>;
 
-  asrPromise = createPipeline('automatic-speech-recognition', `onnx-community/whisper-${size}`, {
+  // `_timestamped` exports carry cross-attentions — required for
+  // return_timestamps: 'word' (plain exports throw at inference time).
+  asrPromise = createPipeline('automatic-speech-recognition', `onnx-community/whisper-${size}_timestamped`, {
     device,
     dtype: device === 'webgpu' ? { encoder_model: 'fp32', decoder_model_merged: 'q4' } : 'q8',
     progress_callback: (info: unknown) => {

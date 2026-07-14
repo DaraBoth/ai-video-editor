@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Busan → Geoje — Title Card</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      /* OS-bundled system fonts — declaration with src: local() (no font file needed) */
+      @font-face {
+        font-family: "Impact";
+        src: local("Impact");
+        font-weight: 400 900;
+      }
+      @font-face {
+        font-family: "Arial Narrow";
+        src: local("Arial Narrow");
+        font-weight: 400 900;
+      }
+      :root {
+        --navy: #081826;
+        --navy2: #0c2b3e;
+        --teal: #2dd4bf;
+        --teal-dim: #bfe8e2;
+        --coral: #ff6b4a;
+        --amber: #ffb35c;
+        --ink: #f5f9fa;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: #000;
+      }
+      body {
+        font-family: "Segoe UI", Arial, sans-serif;
+      }
+      #stage {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+      }
+      .clip {
+        position: absolute;
+        inset: 0;
+      }
+
+      /* ── background layers (full-bleed children, never on the root) ── */
+      .bg-base {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(168deg, var(--navy) 0%, var(--navy2) 58%, #0e3547 100%);
+      }
+      #glow-sea {
+        position: absolute;
+        left: -270px;
+        bottom: -420px;
+        width: 1620px;
+        height: 1400px;
+        background: radial-gradient(closest-side, rgba(45, 212, 191, 0.34), rgba(45, 212, 191, 0) 70%);
+      }
+      #glow-autumn {
+        position: absolute;
+        right: -380px;
+        top: -320px;
+        width: 1150px;
+        height: 1150px;
+        background: radial-gradient(closest-side, rgba(255, 179, 92, 0.2), rgba(255, 179, 92, 0) 70%);
+      }
+      .grain {
+        position: absolute;
+        inset: 0;
+        opacity: 0.07;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+        background-size: 200px 200px;
+      }
+      .vignette {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(ellipse 78% 62% at 50% 46%, rgba(0, 0, 0, 0) 55%, rgba(3, 9, 16, 0.6) 100%);
+      }
+
+      /* ── lockup ── */
+      .lockup {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 34px;
+        padding: 140px 90px;
+        text-align: center;
+      }
+      #badge {
+        display: inline-block;
+        padding: 16px 44px;
+        border-radius: 999px;
+        background: var(--coral);
+        color: var(--navy);
+        font-weight: 800;
+        font-size: 38px;
+        letter-spacing: 0.34em;
+        text-indent: 0.34em; /* balances trailing letter-spacing */
+        box-shadow: 0 14px 44px rgba(255, 107, 74, 0.35);
+        margin-bottom: 18px;
+      }
+      .title {
+        font-family: Impact, "Arial Narrow", "Segoe UI", sans-serif;
+        font-weight: 900;
+        font-size: 236px;
+        line-height: 0.92;
+        color: var(--ink);
+        letter-spacing: 0.015em;
+        text-shadow: 0 20px 70px rgba(0, 0, 0, 0.5);
+      }
+
+      /* CSS-built arrow (no font-glyph dependency) */
+      #arrow-wrap {
+        position: relative;
+        width: 460px;
+        height: 130px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 6px 0;
+      }
+      #arrow {
+        position: relative;
+        display: block;
+        width: 320px;
+        height: 96px;
+      }
+      #arrow .shaft {
+        position: absolute;
+        left: 0;
+        top: 39px;
+        width: 246px;
+        height: 18px;
+        border-radius: 9px;
+        background: var(--coral);
+        box-shadow: 0 10px 40px rgba(255, 107, 74, 0.4);
+      }
+      #arrow .head {
+        position: absolute;
+        right: 0;
+        top: 8px;
+        width: 0;
+        height: 0;
+        border-top: 40px solid transparent;
+        border-bottom: 40px solid transparent;
+        border-left: 74px solid var(--coral);
+        filter: drop-shadow(0 10px 30px rgba(255, 107, 74, 0.35));
+      }
+      .speedline {
+        position: absolute;
+        left: 0;
+        display: block;
+        height: 7px;
+        border-radius: 4px;
+        background: var(--teal);
+        opacity: 0.55;
+        transform-origin: left center;
+      }
+      #sl1 {
+        top: 34px;
+        width: 118px;
+      }
+      #sl2 {
+        top: 92px;
+        width: 82px;
+      }
+
+      #subtitle {
+        margin-top: 22px;
+        font-size: 35px;
+        font-weight: 600;
+        letter-spacing: 0.3em;
+        color: var(--teal-dim);
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+      .sub-word {
+        display: inline-block;
+        margin-right: 0.32em;
+      }
+      .sub-word:last-child {
+        margin-right: 0;
+      }
+      #underline {
+        display: block;
+        width: 340px;
+        height: 6px;
+        margin-top: 26px;
+        border-radius: 3px;
+        background: linear-gradient(90deg, var(--teal), var(--coral));
+        transform-origin: left center;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="stage"
+      data-composition-id="busan-geoje-title"
+      data-start="0"
+      data-duration="4"
+      data-fps="30"
+      data-width="1080"
+      data-height="1920"
+    >
+      <div id="card" class="clip" data-start="0" data-duration="4" data-track-index="1">
+        <div class="bg-base"></div>
+        <div id="glow-sea"></div>
+        <div id="glow-autumn"></div>
+        <div class="grain"></div>
+        <div class="vignette"></div>
+
+        <div class="lockup">
+          <div id="badge">PART&nbsp;1</div>
+          <div id="busan" class="title">BUSAN</div>
+          <div id="arrow-wrap">
+            <span id="sl1" class="speedline"></span>
+            <span id="sl2" class="speedline"></span>
+            <div id="arrow">
+              <span class="shaft"></span>
+              <span class="head"></span>
+            </div>
+          </div>
+          <div id="geoje" class="title">GEOJE</div>
+          <div id="subtitle">
+            <span class="sub-word">ISLAND</span><span class="sub-word">TRIP</span><span class="sub-word">WITH</span><span class="sub-word">THE</span><span class="sub-word">TEAM</span>
+          </div>
+          <span id="underline"></span>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      /* Seek-safe gating: hide + preset offsets once at build time,
+         then animate TO the CSS ground-truth state on the timeline. */
+      gsap.set("#glow-sea", { autoAlpha: 0, scale: 1.2 });
+      gsap.set("#busan", { autoAlpha: 0, y: 260 });
+      gsap.set("#geoje", { autoAlpha: 0, y: -260 });
+      gsap.set("#arrow", { autoAlpha: 0, scale: 0.2 });
+      gsap.set(".speedline", { scaleX: 0 });
+      gsap.set(".sub-word", { autoAlpha: 0, y: 44 });
+      gsap.set("#underline", { scaleX: 0 });
+      gsap.set("#badge", { autoAlpha: 0, scale: 0.4, rotation: -10 });
+
+      /* hook — 0 → 0.9s */
+      tl.to("#glow-sea", { autoAlpha: 0.9, scale: 1, duration: 0.8, ease: "power2.out" }, 0);
+      tl.to("#busan", { autoAlpha: 1, y: 0, duration: 0.5, ease: "power4.out" }, 0.1);
+      tl.to("#sl1", { scaleX: 1, duration: 0.35, ease: "power3.out" }, 0.4);
+      tl.to("#sl2", { scaleX: 1, duration: 0.35, ease: "power3.out" }, 0.48);
+      tl.to("#arrow", { autoAlpha: 1, scale: 1, duration: 0.45, ease: "back.out(2)" }, 0.45);
+
+      /* build — route completes */
+      tl.to("#geoje", { autoAlpha: 1, y: 0, duration: 0.5, ease: "power4.out" }, 0.8);
+
+      /* punch — subtitle, underline, badge, arrow beat hit */
+      tl.to(
+        ".sub-word",
+        { autoAlpha: 1, y: 0, duration: 0.4, ease: "power3.out", stagger: 0.06 },
+        1.35
+      );
+      tl.to("#underline", { scaleX: 1, duration: 0.45, ease: "power3.out" }, 1.55);
+      tl.to(
+        "#badge",
+        { autoAlpha: 1, scale: 1, rotation: -4, duration: 0.5, ease: "back.out(2.2)" },
+        1.75
+      );
+      tl.to(
+        "#arrow",
+        { scale: 1.16, duration: 0.16, ease: "sine.inOut", yoyo: true, repeat: 1 },
+        2.3
+      );
+
+      /* resolve — no motion after 2.62s; lockup holds dead-stable to 4.0s */
+
+      window.__timelines["busan-geoje-title"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

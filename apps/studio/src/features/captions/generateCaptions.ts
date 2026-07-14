@@ -41,6 +41,30 @@ function assetRangeToTimeline(
   };
 }
 
+/**
+ * Whisper emits sound annotations — "[inaudible]", "[Music]", "(wind
+ * howling)", "(speaking in foreign language)" — as word tokens, sometimes
+ * split across several ("(speaking", "in", "foreign", "language)"). Captions
+ * should carry speech only.
+ */
+function stripAnnotations(words: TimedWord[]): TimedWord[] {
+  const spoken: TimedWord[] = [];
+  let insideTag = false;
+  for (const word of words) {
+    const text = word.text.trim();
+    if (!insideTag && /^[[(]/.test(text)) {
+      insideTag = !/[\])]$/.test(text); // single-token tag closes immediately
+      continue;
+    }
+    if (insideTag) {
+      if (/[\])]$/.test(text)) insideTag = false;
+      continue;
+    }
+    spoken.push(word);
+  }
+  return spoken;
+}
+
 export async function generateCaptionsForAsset(assetId: string): Promise<number> {
   const project = useProject.getState().project;
   if (!project) return 0;
@@ -51,7 +75,9 @@ export async function generateCaptionsForAsset(assetId: string): Promise<number>
   const subtitleTrack = project.timeline.tracks.find((t) => t.kind === 'subtitle');
   if (!subtitleTrack) return 0;
 
-  const groups = groupWordsIntoCaptions(transcript.words as TimedWord[]);
+  const spokenWords = stripAnnotations(transcript.words as TimedWord[]);
+  if (spokenWords.length === 0) return 0;
+  const groups = groupWordsIntoCaptions(spokenWords);
   const mediaClips = project.timeline.tracks
     .filter((t) => t.kind === 'video')
     .flatMap((t) => t.clips)

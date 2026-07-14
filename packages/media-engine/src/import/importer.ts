@@ -4,7 +4,14 @@
  * Raw bytes go File → OPFS in 16 MB chunks; memory stays constant for any size.
  */
 import { AssetSchema, type Asset } from '@ave/core-timeline';
-import { createStorageWriter, getDirHandle, opfsPaths, readFileBlob, writeJson } from '@ave/storage';
+import {
+  createStorageWriter,
+  deleteEntry,
+  getDirHandle,
+  opfsPaths,
+  readFileBlob,
+  writeJson,
+} from '@ave/storage';
 import { probeMp4, type Mp4ProbeResult } from '../demux/mp4Demuxer';
 import { detectAssetKind, sanitizedExtension } from '../demux/videoMeta';
 import { extractThumbnails } from './thumbnails';
@@ -71,6 +78,8 @@ async function streamCopy(
   // Belt-and-braces: verify the copy is byte-complete (disk-full detection).
   const copied = await readFileBlob(destPath);
   if (!copied || copied.size !== file.size) {
+    // A truncated copy must not linger — it would eat the remaining quota.
+    await deleteEntry(destPath).catch(() => undefined);
     throw new Error(
       `copy verification failed: wrote ${copied?.size ?? 0} of ${file.size} bytes — storage is likely full`,
     );

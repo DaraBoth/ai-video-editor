@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1920, height=1080">
+  <title>Daraboth Vong — Portfolio Tour</title>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #05060E; overflow: hidden; }
+    .scene {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body>
+
+<!--
+  Daraboth Vong — 30s Portfolio Tour
+  Total duration: 31.5s
+  Beat layout:
+    Beat 1 (awakening):  0.0  – 6.0s   (6s, silent visual hook)
+    Beat 2 (origin):     5.4  – 12.4s  (7s, CSS crossfade from beat 1)
+    Beat 3 (forge):      11.0 – 19.0s  (8s, domain-warp shader from beat 2)
+    Beat 4 (nexus):      18.5 – 25.5s  (7s, CSS crossfade from beat 3)
+    Beat 5 (close):      24.3 – 29.3s  (5s, gravitational-lens shader from beat 4)
+    s-end:               31.4 – 31.5s  (dummy sentinel)
+
+  VO offset: narration.wav starts at data-start="6.0" (Beat 1 is silent)
+  VO total:  22.0s ending at t=28.0s, CTA hold 2.5s = 30.5s
+-->
+
+<div data-hf-id="hf-c4vk" id="root" data-composition-id="main" data-start="0" data-duration="31.5" data-width="1920" data-height="1080" style="position:relative; width:1920px; height:1080px; overflow:hidden; background:#05060E;">
+
+  <!-- BEAT 1: Space Awakening -->
+  <div data-hf-id="hf-anwd" id="beat-1" class="scene" data-composition-id="beat-1-awakening" data-composition-src="compositions/beat-1-awakening.html" data-start="0" data-duration="6" data-track-index="1" data-width="1920" data-height="1080" style="background:#05060E;">
+  </div>
+
+  <!-- BEAT 2: Origin Journey (CSS crossfade) -->
+  <div data-hf-id="hf-rvq1" id="beat-2" class="scene" data-composition-id="beat-2-origin" data-composition-src="compositions/beat-2-origin.html" data-start="5.4" data-duration="7" data-track-index="2" data-width="1920" data-height="1080" style="background:#05060E;">
+  </div>
+
+  <!-- BEAT 3: Forge / Projects (domain-warp shader) -->
+  <div data-hf-id="hf-wxzz" id="beat-3" class="scene" data-composition-id="beat-3-forge" data-composition-src="compositions/beat-3-forge.html" data-start="11.0" data-duration="8" data-track-index="3" data-width="1920" data-height="1080" style="background:#05060E;">
+  </div>
+
+  <!-- BEAT 4: Nexus / AI Agents (CSS crossfade) -->
+  <div data-hf-id="hf-mase" id="beat-4" class="scene" data-composition-id="beat-4-nexus" data-composition-src="compositions/beat-4-nexus.html" data-start="18.5" data-duration="7" data-track-index="4" data-width="1920" data-height="1080" style="background:#05060E;">
+  </div>
+
+  <!-- BEAT 5: Close / CTA (gravitational-lens shader) -->
+  <div data-hf-id="hf-3hkk" id="beat-5" class="scene" data-composition-id="beat-5-close" data-composition-src="compositions/beat-5-close.html" data-start="24.8" data-duration="5" data-track-index="5" data-width="1920" data-height="1080" style="background:#05060E;">
+  </div>
+
+  <!-- DUMMY SENTINEL — prevents last beat from being clipped by renderer -->
+  <div data-hf-id="hf-gc7r" id="s-end" class="scene" data-composition-id="s-end" data-start="31.4" data-duration="0.1" data-track-index="6" data-width="1920" data-height="1080">
+  </div>
+
+  <!-- ============================================================
+       AUDIO TRACKS
+       Narration: starts at 6.0s (Beat 1 is silent)
+       SFX: wired per beat from STORYBOARD.md spec
+       ============================================================ -->
+
+  <!-- Narration VO (starts when Beat 1 ends) -->
+  <audio data-hf-id="hf-zau6" id="narration" src="narration.wav" data-start="6.0" data-duration="22.0" data-track-index="20" data-volume="1.0">
+  </audio>
+
+  <!-- Beat 1 SFX: ambient bass pad from frame 1 + ping at 0.8s -->
+  <!-- (soft ping on wordmark slam) -->
+  <audio data-hf-id="hf-5jaf" id="sfx-ping-1" src="sfx/ping.mp3" data-start="0.8" data-duration="1.5" data-track-index="41" data-volume="0.18">
+  </audio>
+
+  <!-- Beat 2 SFX: click-soft on each card arrival -->
+  <audio data-hf-id="hf-4rib" id="sfx-click-b2a" src="sfx/click-soft.mp3" data-start="6.5" data-duration="0.8" data-track-index="42" data-volume="0.15">
+  </audio>
+  <audio data-hf-id="hf-7444" id="sfx-click-b2b" src="sfx/click-soft.mp3" data-start="7.3" data-duration="0.8" data-track-index="43" data-volume="0.15">
+  </audio>
+  <audio data-hf-id="hf-bart" id="sfx-click-b2c" src="sfx/click-soft.mp3" data-start="8.1" data-duration="0.8" data-track-index="44" data-volume="0.15">
+  </audio>
+
+  <!-- Beat 3 SFX: impact-bass on first card, pops on 2nd/3rd -->
+  <audio data-hf-id="hf-1p10" id="sfx-impact-b3" src="sfx/impact-bass-1.mp3" data-start="11.5" data-duration="2.1" data-track-index="45" data-volume="0.22">
+  </audio>
+  <audio data-hf-id="hf-zspn" id="sfx-pop-b3b" src="sfx/pop.mp3" data-start="12.8" data-duration="0.6" data-track-index="46" data-volume="0.12">
+  </audio>
+  <audio data-hf-id="hf-5t7f" id="sfx-pop-b3c" src="sfx/pop.mp3" data-start="14.2" data-duration="0.6" data-track-index="47" data-volume="0.12">
+  </audio>
+
+  <!-- Beat 4 SFX: sparkle at assembly + chime on tagline -->
+  <audio data-hf-id="hf-ro8s" id="sfx-sparkle-b4" src="sfx/sparkle.mp3" data-start="19.7" data-duration="1.2" data-track-index="48" data-volume="0.20">
+  </audio>
+  <audio data-hf-id="hf-sjcs" id="sfx-chime-b4" src="sfx/chime.mp3" data-start="23.0" data-duration="1.0" data-track-index="49" data-volume="0.25">
+  </audio>
+
+  <!-- Beat 5 SFX: chime on CTA button appearance -->
+  <audio data-hf-id="hf-f4av" id="sfx-chime-b5" src="sfx/chime.mp3" data-start="26.6" data-duration="1.0" data-track-index="50" data-volume="0.28">
+  </audio>
+
+</div>
+
+<script>
+  window.__timelines = window.__timelines || {};
+
+  // HyperShader.init() is injected by the preview/render server.
+  // In studio preview it's available globally. In production render the
+  // framework bundles it. We register after DOMContentLoaded.
+  document.addEventListener('DOMContentLoaded', function() {
+    if (typeof HyperShader === 'undefined') {
+      // Fallback for direct browser open (no preview server)
+      console.warn('[main] HyperShader not loaded — using passthrough GSAP timeline');
+      var tl = gsap.timeline({ paused: true });
+      window.__timelines['main'] = tl;
+      return;
+    }
+
+    var tl = HyperShader.init({
+      bgColor: '#05060E',
+      accentColor: '#7EF0C8',
+      scenes: ['beat-1', 'beat-2', 'beat-3', 'beat-4', 'beat-5', 's-end'],
+      transitions: [
+        // Beat 1 → Beat 2: CSS crossfade (no shader) — 0.6s
+        { time: 5.4, duration: 0.6 },
+        // Beat 2 → Beat 3: domain-warp shader — 1.0s
+        { time: 11.0, shader: 'domain-warp', duration: 1.0 },
+        // Beat 3 → Beat 4: CSS crossfade — 0.5s
+        { time: 18.5, duration: 0.5 },
+        // Beat 4 → Beat 5: gravitational-lens shader — 1.2s
+        { time: 24.8, shader: 'gravitational-lens', duration: 1.2 },
+        // Beat 5 → sentinel: instant
+        { time: 31.4, duration: 0.1 }
+      ]
+    });
+
+    window.__timelines['main'] = tl;
+  });
+</script>
+
+</body>
+</html>

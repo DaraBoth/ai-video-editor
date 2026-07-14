@@ -1,0 +1,248 @@
+<template>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=Space+Grotesk:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+#root {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background: #05060E;
+}
+
+.bg-fill {
+  position: absolute;
+  inset: 0;
+  background: #05060E;
+}
+
+.ambient-img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(1.1);
+  width: 900px;
+  opacity: 0.35;
+  filter: blur(20px);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.grain-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  opacity: 0.06;
+  pointer-events: none;
+}
+
+.orbital-svg {
+  position: absolute;
+  inset: 0;
+  width: 1920px;
+  height: 1080px;
+  z-index: 3;
+  overflow: visible;
+}
+
+.scene-root {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  transform-origin: center center;
+}
+
+.wordmark-wrap {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  margin-top: -40px;
+}
+
+.letter {
+  font-family: 'Unbounded', sans-serif;
+  font-weight: 700;
+  font-size: 96px;
+  color: #ECEEF8;
+  letter-spacing: 8px;
+  display: inline-block;
+  line-height: 1;
+  opacity: 0;
+}
+
+.hairline {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, 48px) scaleX(0);
+  transform-origin: left center;
+  width: 60%;
+  height: 1px;
+  background: #7EF0C8;
+  box-shadow: 0 0 12px #7EF0C8, 0 0 24px rgba(126,240,200,0.4);
+  margin-top: 16px;
+}
+
+.subtitle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, 76px);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: #666C8F;
+  white-space: nowrap;
+  opacity: 0;
+}
+
+.corner-tl {
+  position: absolute;
+  top: 36px;
+  left: 48px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: #666C8F;
+  opacity: 0.45;
+  z-index: 10;
+  letter-spacing: 2px;
+}
+
+.corner-br {
+  position: absolute;
+  bottom: 36px;
+  right: 48px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: #666C8F;
+  opacity: 0.45;
+  z-index: 10;
+  letter-spacing: 2px;
+}
+</style>
+
+<div data-hf-id="hf-4vah" data-composition-id="beat-1-awakening" data-width="1920" data-height="1080" data-duration="6" id="root">
+
+  <!-- Background fill -->
+  <div data-hf-id="hf-xhfx" class="bg-fill"></div>
+
+  <!-- Ambient og-image wash -->
+  <img data-hf-id="hf-rd63" class="ambient-img" src="capture/assets/og-image.jpg" alt="">
+
+  <!-- Grain overlay via SVG filter -->
+  <svg data-hf-id="hf-fy7r" class="grain-overlay" xmlns="http://www.w3.org/2000/svg">
+    <filter data-hf-id="hf-v63q" id="grain-filter" x="0%" y="0%" width="100%" height="100%">
+      <feturbulence data-hf-id="hf-x5oy" type="fractalNoise" baseFrequency="0.65" numOctaves="3" stitchTiles="stitch" result="noise" />
+      <fecolormatrix data-hf-id="hf-whin" type="saturate" values="0" in="noise" result="grayNoise" />
+      <feblend data-hf-id="hf-sij7" in="SourceGraphic" in2="grayNoise" mode="overlay" result="blend" />
+      <fecomposite data-hf-id="hf-0vaq" in="blend" in2="SourceGraphic" operator="in" />
+    </filter>
+    <rect data-hf-id="hf-1wqn" width="100%" height="100%" filter="url(#grain-filter)" fill="transparent" />
+  </svg>
+
+  <!-- Orbital rings SVG -->
+  <svg data-hf-id="hf-rqwt" class="orbital-svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+    <!-- Ring 1: wide, slight tilt -->
+    <ellipse data-hf-id="hf-cnqv" id="ring1" cx="960" cy="540" rx="700" ry="140" fill="none" stroke="rgba(236,238,248,0.08)" stroke-width="1" transform="rotate(15, 960, 540)" stroke-dasharray="4398" stroke-dashoffset="4398" />
+    <!-- Ring 2: medium -->
+    <ellipse data-hf-id="hf-ta5d" id="ring2" cx="960" cy="540" rx="450" ry="90" fill="none" stroke="rgba(236,238,248,0.07)" stroke-width="1" transform="rotate(0, 960, 540)" stroke-dasharray="2827" stroke-dashoffset="2827" />
+    <!-- Ring 3: inner, slight negative tilt -->
+    <ellipse data-hf-id="hf-8xn3" id="ring3" cx="960" cy="540" rx="290" ry="58" fill="none" stroke="rgba(236,238,248,0.06)" stroke-width="1" transform="rotate(-12, 960, 540)" stroke-dasharray="1822" stroke-dashoffset="1822" />
+  </svg>
+
+  <!-- Scene root (dolly push target) -->
+  <div data-hf-id="hf-mchq" class="scene-root" id="scene-root">
+    <!-- Wordmark letters -->
+    <div data-hf-id="hf-r3s5" class="wordmark-wrap" id="wordmark">
+      <span data-hf-id="hf-orqx" class="letter" id="l0">D</span>
+      <span data-hf-id="hf-dmyd" class="letter" id="l1">A</span>
+      <span data-hf-id="hf-xqhh" class="letter" id="l2">R</span>
+      <span data-hf-id="hf-r1if" class="letter" id="l3">A</span>
+      <span data-hf-id="hf-yv3n" class="letter" id="l4">B</span>
+      <span data-hf-id="hf-tf2f" class="letter" id="l5">O</span>
+      <span data-hf-id="hf-1tu7" class="letter" id="l6">T</span>
+      <span data-hf-id="hf-edg0" class="letter" id="l7">H</span>
+    </div>
+
+    <!-- Mint hairline -->
+    <div data-hf-id="hf-wv5e" class="hairline" id="hairline"></div>
+
+    <!-- Subtitle -->
+    <div data-hf-id="hf-3svw" class="subtitle" id="subtitle">SOL · DARABOTH SYSTEM · EST. CAMBODIA → SEOUL</div>
+  </div>
+
+  <!-- Corner marks -->
+  <div data-hf-id="hf-cg1n" class="corner-tl">◌ BEAT 01</div>
+  <div data-hf-id="hf-1ff1" class="corner-br">DARABOTH.V</div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script>
+(function() {
+  window.__timelines = window.__timelines || {};
+
+  const tl = gsap.timeline({ paused: true });
+
+  const letters = ['l0','l1','l2','l3','l4','l5','l6','l7'];
+
+  // Rings draw in (strokeDashoffset → 0)
+  tl.to('#ring1', { strokeDashoffset: 0, duration: 1.2, ease: 'expo.out' }, 0.1);
+  tl.to('#ring2', { strokeDashoffset: 0, duration: 1.2, ease: 'expo.out' }, 0.3);
+  tl.to('#ring3', { strokeDashoffset: 0, duration: 1.2, ease: 'expo.out' }, 0.5);
+
+  // Wordmark letters slam in
+  letters.forEach(function(id, i) {
+    tl.fromTo('#' + id,
+      { opacity: 0, y: 60 },
+      { opacity: 1, y: 0, duration: 0.55, ease: 'back.out(2.5)' },
+      0.8 + i * 0.05
+    );
+  });
+
+  // Hairline draws across
+  tl.fromTo('#hairline',
+    { scaleX: 0 },
+    { scaleX: 1, duration: 0.4, ease: 'expo.out', transformOrigin: 'left center' },
+    1.5
+  );
+
+  // Subtitle fades up
+  tl.fromTo('#subtitle',
+    { opacity: 0, y: 10 },
+    { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out' },
+    1.8
+  );
+
+  // Dolly push — entire scene scales over full duration
+  tl.fromTo('#scene-root',
+    { scale: 1.0 },
+    { scale: 1.04, duration: 6, ease: 'none', transformOrigin: 'center center' },
+    0
+  );
+
+  // Hairline breathes
+  tl.to('#hairline',
+    { opacity: 0.7, duration: 1.0, ease: 'sine.inOut', yoyo: true, repeat: 1 },
+    3.2
+  );
+
+  // Rings slow rotation (use GSAP since CSS animation is non-deterministic)
+  // Simulate slow drift with small rotation tweens
+  tl.to('#ring1', { rotate: 18, svgOrigin: '960 540', duration: 6, ease: 'none' }, 0);
+  tl.to('#ring2', { rotate: 3, svgOrigin: '960 540', duration: 6, ease: 'none' }, 0);
+  tl.to('#ring3', { rotate: -16, svgOrigin: '960 540', duration: 6, ease: 'none' }, 0);
+
+  window.__timelines['beat-1-awakening'] = tl;
+})();
+</script>
+</template>

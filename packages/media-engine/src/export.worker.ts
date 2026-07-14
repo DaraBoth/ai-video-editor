@@ -108,9 +108,13 @@ const api = {
     const durationUs = projectDurationUs(project);
     if (durationUs === 0) throw new Error('timeline is empty — nothing to export');
 
-    // --- Open sources for every referenced asset (video + images).
+    // --- Collect source bytes for every referenced asset (video + images).
+    // Hardware VideoDecoders are a scarce pooled resource (Chrome grants
+    // roughly a dozen per GPU); opening one per asset up-front exhausts the
+    // pool on clip-heavy timelines — the first decode then never resolves.
+    // Keep blobs cheap and eager, decoders lazy and few (see sourceFor).
     progress(1, 'opening sources');
-    const videoSources = new Map<string, VideoSource>();
+    const videoBlobs = new Map<string, Blob>();
     const imageSources = new Map<string, ImageBitmap>();
     const usedAssetIds = new Set<string>();
     for (const track of project.timeline.tracks) {
@@ -124,8 +128,7 @@ const api = {
       const blob = await readFileBlob(asset.opfs.original);
       if (!blob) continue;
       if (asset.kind === 'video') {
-        const source = await VideoSource.open(blob);
-        if (source) videoSources.set(assetId, source);
+        videoBlobs.set(assetId, blob);
       } else if (asset.kind === 'image') {
         try {
           imageSources.set(assetId, await createImageBitmap(blob));
@@ -134,6 +137,30 @@ const api = {
         }
       }
     }
+
+    // Lazy LRU of open decoders. Timeline clips render one at a time, so two
+    // concurrent sources cover the steady state plus track overlaps.
+    const MAX_OPEN_SOURCES = 2;
+    const openSources = new Map<string, VideoSource>(); // insertion order = recency
+    const sourceFor = async (assetId: string): Promise<VideoSource | null> => {
+      const existing = openSources.get(assetId);
+      if (existing) {
+        openSources.delete(assetId);
+        openSources.set(assetId, existing); // refresh recency
+        return existing;
+      }
+      const blob = videoBlobs.get(assetId);
+      if (!blob) return null;
+      while (openSources.size >= MAX_OPEN_SOURCES) {
+        const oldest = openSources.entries().next().value as [string, VideoSource];
+        oldest[1].dispose();
+        openSources.delete(oldest[0]);
+      }
+      const source = await VideoSource.open(blob);
+      if (!source) return null;
+      openSources.set(assetId, source);
+      return source;
+    };
 
     // --- Output file + muxer.
     await getDirHandle(opfsPaths.exportsDir(project.id), { create: true });
@@ -209,7 +236,7 @@ const api = {
             }
             continue;
           }
-          const source = videoSources.get(asset.id);
+          const source = await sourceFor(asset.id);
           if (!source) continue;
           const sourceTimeUs =
             clip.sourceInUs +
@@ -242,8 +269,16 @@ const api = {
           duration: frameToUs(n + 1, fps) - tUs,
         });
         while (encoder.encodeQueueSize > 4) await sleep(2);
-        encoder.encode(videoFrame, { keyFrame: n % keyEvery === 0 });
-        videoFrame.close();
+        try {
+          encoder.encode(videoFrame, { keyFrame: n % keyEvery === 0 });
+        } catch (err) {
+          // The codec can close asynchronously between the loop-top check and
+          // this call; the stored callback error is the real cause — a bare
+          // "closed codec" TypeError here just masks it.
+          throw encoderError ?? err;
+        } finally {
+          videoFrame.close();
+        }
 
         if (n % 10 === 0) {
           progress(5 + (n / totalFrames) * 90, `rendering frame ${n + 1}/${totalFrames}`);
@@ -265,7 +300,7 @@ const api = {
       }
       throw err;
     } finally {
-      for (const source of videoSources.values()) source.dispose();
+      for (const source of openSources.values()) source.dispose();
       for (const bitmap of imageSources.values()) bitmap.close();
     }
 

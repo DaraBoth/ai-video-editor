@@ -1,0 +1,251 @@
+{
+  "files": [
+    {
+      "file": "0c89a48fa5027cee-s.p.2cyn07wtgehh0.woff2",
+      "family": "Space Grotesk",
+      "rawFamily": "Space Grotesk Light",
+      "subfamily": "Regular",
+      "postscript": "SpaceGrotesk-Light",
+      "weight": 300,
+      "style": "normal",
+      "variationAxes": [
+        "wght"
+      ],
+      "identified": true,
+      "isIcon": false
+    },
+    {
+      "file": "13bf9871fe164e7f-s.2f7nqdagzwx2-.woff2",
+      "family": "JetBrains Mono",
+      "rawFamily": "JetBrains Mono",
+      "subfamily": "Regular",
+      "postscript": "JetBrainsMono-Regular",
+      "weight": 400,
+      "style": "normal",
+      "variationAxes": [
+        "wght"
+      ],
+      "identified": true,
+      "isIcon": false
+    },
+    {
+      "file": "28868e710e86be81-s.2eksvhm1z0jwa.woff2",
+      "family": "Space Grotesk",
+      "rawFamily": "Space Grotesk Light",
+      "subfamily": "Regular",
+      "postscript": "SpaceGrotesk-Light",
+      "weight": 300,
+      "style": "normal",
+      "variationAxes": [
+        "wght"
+      ],
+      "identified": true,
+      "isIcon": false
+    },
+    {
+      "file": "32687112bd2dd8db-s.1gepa_7fcx9fm.woff2",
+      "family": "Space Grotesk",
+      "rawFamily": "Space Grotesk Light",
+      "subfamily": "Regular",
+      "postscript": "SpaceGrotesk-Light",
+      "weight": 300,
+      "style": "normal",
+      "variationAxes": [
+        "wght"
+      ],
+      "identified": true,
+      "isIcon": false
+    },
+    {
+      "file": "3fd967fc5374d70a-s.42u1-lj4buy61.woff2",
+      "family": "Unbounded",
+      "rawFamily": "Unbounded",
+      "subfamily": "Regular",
+      "postscript": "Unbounded-Regular",
+      "weight": 400,
+      "style": "normal",
+      "variationAxes": [
+        "wght"
+      ],
+      "identified": true,
+      "isIcon": false
+    },
+    {
+      "file": "3fe682a82f50d426-s.0vfdmo25voy_0.woff2",
+      "family": "JetBrains Mono",
+      "rawFamily": "JetBrains Mono",
+      "subfamily": "Regular",
+      "postscript": "JetBrainsMono-Regular",
+      "weight": 400,
+      "style": "normal",
+      "variationAxes": [
+        "wght"
+      ],
+      "identified": true,
+      "isIcon": false
+    },
+    {
+      "file": "4e1c87b7aa9e2f2f-s.3o02-8iknf6dl.woff2",
+      "family": "Unbounded",
+      "rawFamily": "Unbounded",
+      "subfamily": "Regular",
+      "postscript": "Unbounded-Regular",
+      "weight": 400,
+      "style": "normal",
+      "variationAxes": [
+        "wght"
+      ],
+      "identified": true,
+      "isIcon": false
+    },
+    {
+      "file": "70bc3e132a0a741e-s.p.3t6q91iet4nsy.woff2",
+      "family": "JetBrains Mono",
+      "rawFamily": "JetBrains Mono",
+      "subfamily": "Regular",
+      "postscript": "JetBrainsMono-Regular",
+      "weight": 400,
+      "style": "normal",
+      "variationAxes": [
+        "wght"
+      ],
+      "identified": true,
+      "isIcon": false
+    },
+    {
+      "file": "71b036adf157cdcf-s.0bp8oijd_gu96.woff2",
+      "family": "JetBrains Mono",
+      "rawFamily": "JetBrains Mono",
+      "subfamily": "Regular",
+      "postscript": "JetBrainsMono-Regular",
+      "weight": 400,
+      "style": "normal",
+      "variationAxes": [
+        "wght"
+      ],
+      "identified": true,
+      "isIcon": false
+    },
+    {
+      "file": "89b21bb081cb7469-s.1fby2rem9ngyr.woff2",
+      "family": "JetBrains Mono",
+      "rawFamily": "JetBrains Mono",
+      "subfamily": "Regular",
+      "postscript": "JetBrainsMono-Regular",
+      "weight": 400,
+      "style": "normal",
+      "variationAxes": [
+        "wght"
+      ],
+      "identified": true,
+      "isIcon": false
+    },
+    {
+      "file": "b59689b1142d37ce-s.p.1bk8_xp319hr4.woff2",
+      "family": "Unbounded",
+      "rawFamily": "Unbounded",
+      "subfamily": "Regular",
+      "postscript": "Unbounded-Regular",
+      "weight": 400,
+      "style": "normal",
+      "variationAxes": [
+        "wght"
+      ],
+      "identified": true,
+      "isIcon": false
+    },
+    {
+      "file": "cc545e633e20c56d-s.176arc174-8zp.woff2",
+      "family": "JetBrains Mono",
+      "rawFamily": "JetBrains Mono",
+      "subfamily": "Regular",
+      "postscript": "JetBrainsMono-Regular",
+      "weight": 400,
+      "style": "normal",
+      "variationAxes": [
+        "wght"
+      ],
+      "identified": true,
+      "isIcon": false
+    },
+    {
+      "file": "d0d9446e69c4847e-s.3h31fjnwrfycc.woff2",
+      "family": "Unbounded",
+      "rawFamily": "Unbounded",
+      "subfamily": "Regular",
+      "postscript": "Unbounded-Regular",
+      "weight": 400,
+      "style": "normal",
+      "variationAxes": [
+        "wght"
+      ],
+      "identified": true,
+      "isIcon": false
+    },
+    {
+      "file": "dd14639a62c56cb2-s.0kda-l-rfpyyq.woff2",
+      "family": "Unbounded",
+      "rawFamily": "Unbounded",
+      "subfamily": "Regular",
+      "postscript": "Unbounded-Regular",
+      "weight": 400,
+      "style": "normal",
+      "variationAxes": [
+        "wght"
+      ],
+      "identified": true,
+      "isIcon": false
+    }
+  ],
+  "families": [
+    {
+      "family": "JetBrains Mono",
+      "weights": [
+        400
+      ],
+      "variable": true,
+      "fileCount": 6,
+      "files": [
+        "13bf9871fe164e7f-s.2f7nqdagzwx2-.woff2",
+        "3fe682a82f50d426-s.0vfdmo25voy_0.woff2",
+        "70bc3e132a0a741e-s.p.3t6q91iet4nsy.woff2",
+        "71b036adf157cdcf-s.0bp8oijd_gu96.woff2",
+        "89b21bb081cb7469-s.1fby2rem9ngyr.woff2",
+        "cc545e633e20c56d-s.176arc174-8zp.woff2"
+      ]
+    },
+    {
+      "family": "Space Grotesk",
+      "weights": [
+        300
+      ],
+      "variable": true,
+      "fileCount": 3,
+      "files": [
+        "0c89a48fa5027cee-s.p.2cyn07wtgehh0.woff2",
+        "28868e710e86be81-s.2eksvhm1z0jwa.woff2",
+        "32687112bd2dd8db-s.1gepa_7fcx9fm.woff2"
+      ]
+    },
+    {
+      "family": "Unbounded",
+      "weights": [
+        400
+      ],
+      "variable": true,
+      "fileCount": 5,
+      "files": [
+        "3fd967fc5374d70a-s.42u1-lj4buy61.woff2",
+        "4e1c87b7aa9e2f2f-s.3o02-8iknf6dl.woff2",
+        "b59689b1142d37ce-s.p.1bk8_xp319hr4.woff2",
+        "d0d9446e69c4847e-s.3h31fjnwrfycc.woff2",
+        "dd14639a62c56cb2-s.0kda-l-rfpyyq.woff2"
+      ]
+    }
+  ],
+  "unidentified": [],
+  "meta": {
+    "generatedAt": "2026-07-14T14:30:59.366Z",
+    "tool": "fontkit"
+  }
+}
