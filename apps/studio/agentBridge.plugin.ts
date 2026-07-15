@@ -34,7 +34,7 @@ import {
 import path from 'node:path';
 import type { Plugin } from 'vite';
 
-const VIDEO_EXT = /\.(mp4|mov|m4v|m4a)$/i; // importable media, including AAC audio
+const VIDEO_EXT = /\.(mp4|mov|m4v|m4a)$/i; // importable media types (incl. AAC audio)
 const POLL_MS = 300; // inbox tail poll cadence (ms)
 
 export function agentBridge(): Plugin {

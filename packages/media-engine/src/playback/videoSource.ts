@@ -28,27 +28,37 @@ export class VideoSource {
   private constructor(
     private readonly blob: Blob,
     readonly track: PlaybackTrack,
+    /**
+     * Export runs long, in a backgrounded/non-visible tab (agent-driven or
+     * just unattended); Chrome reclaims *hardware* decode/encode sessions
+     * after a period of tab invisibility ("Codec reclaimed due to
+     * inactivity"), which aborts the render. Software codecs aren't subject
+     * to that reclamation. Live preview keeps hardware (default) for speed.
+     */
+    private readonly preferSoftware = false,
   ) {}
 
-  static async open(blob: Blob): Promise<VideoSource | null> {
+  static async open(blob: Blob, options: { preferSoftware?: boolean } = {}): Promise<VideoSource | null> {
     const track = await demuxPlaybackTrack(blob);
     if (!track || track.samples.length === 0) return null;
 
-    const config = VideoSource.decoderConfig(track);
+    const preferSoftware = options.preferSoftware ?? false;
+    const config = VideoSource.decoderConfig(track, preferSoftware);
     try {
       const support = await VideoDecoder.isConfigSupported(config);
       if (!support.supported) return null;
     } catch {
       return null;
     }
-    return new VideoSource(blob, track);
+    return new VideoSource(blob, track, preferSoftware);
   }
 
-  private static decoderConfig(track: PlaybackTrack): VideoDecoderConfig {
+  private static decoderConfig(track: PlaybackTrack, preferSoftware: boolean): VideoDecoderConfig {
     const config: VideoDecoderConfig = {
       codec: track.codec,
       codedWidth: track.width,
       codedHeight: track.height,
+      ...(preferSoftware ? { hardwareAcceleration: 'prefer-software' as const } : {}),
     };
     if (track.description) config.description = track.description;
     return config;
@@ -113,7 +123,7 @@ export class VideoSource {
       output: (frame) => this.onFrame(frame),
       error: () => this.recreateOnError(),
     });
-    this.decoder.configure(VideoSource.decoderConfig(this.track));
+    this.decoder.configure(VideoSource.decoderConfig(this.track, this.preferSoftware));
     this.configured = true;
     this.feedIndex = this.keyframeIndexBefore(tUs);
   }

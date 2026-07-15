@@ -59,7 +59,13 @@ function sleep(ms: number): Promise<void> {
 async function pickVideoCodec(width: number, height: number, bitrate: number): Promise<string> {
   for (const codec of ['avc1.640033', 'avc1.640028', 'avc1.4d0028', 'avc1.42001f']) {
     try {
-      const support = await VideoEncoder.isConfigSupported({ codec, width, height, bitrate });
+      const support = await VideoEncoder.isConfigSupported({
+        codec,
+        width,
+        height,
+        bitrate,
+        hardwareAcceleration: 'prefer-software',
+      });
       if (support.supported) return codec;
     } catch {
       /* try next */
@@ -156,7 +162,7 @@ const api = {
         oldest[1].dispose();
         openSources.delete(oldest[0]);
       }
-      const source = await VideoSource.open(blob);
+      const source = await VideoSource.open(blob, { preferSoftware: true });
       if (!source) return null;
       openSources.set(assetId, source);
       return source;
@@ -201,6 +207,10 @@ const api = {
         bitrate: videoBitrate,
         framerate: fps.num / fps.den,
         latencyMode: 'quality',
+        // See VideoSource's preferSoftware doc: hardware codecs get reclaimed
+        // by Chrome when this (agent-driven, often backgrounded) tab loses
+        // visibility mid-export ("Codec reclaimed due to inactivity").
+        hardwareAcceleration: 'prefer-software',
       });
 
       const canvas = new OffscreenCanvas(width, height);
